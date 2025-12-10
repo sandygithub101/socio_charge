@@ -1,0 +1,293 @@
+<?php
+include("conf.php");
+require_once $strSiteAbsPath."classes/main/users.php";
+require_once $strSiteAbsPath."classes/main/ui_users.php";
+$objUsers = new AllUsers();
+$objUiUsers = new UiUsers();
+
+
+$metatitle='Leadership Impact Workshops for Mentoring, Financing & Idea Validation';
+$metakeyword='Leadership Impact Workshops, Impact workshop, impact workshop for youth';
+$metadesc='Impact lab helps to promote social entrepreneurship by helping young working generation align their passion and channelize their talent in right direction, this will result in them contributing to the society and bridge the gap that exists in society.';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<?php include("head.php")?>
+<style type="text/css">
+    .network-cloud li:before,.im-arrow-list li:before,.im-icon-col i{background-image: url(img/sprite-icon-impact-lab.png); background-size: cover; display: inline-block;}
+</style>
+<body>
+<?php include("header.php")?>
+<?php /*include("header_new.php")*/?>
+<section class="sub-header auto">
+    <div class="container-fluid sub-header-opicity p-t-15">
+        <div class="row">
+            <div class="container">
+                <ul class="list-inline inner-breadcrumb text-white breadcrumb m-b-5 p-0">
+                    <li><a href="<?=$strSiteUrl?>">Sociocharge</a></li>
+                    <li>Impact Lab</li>
+                </ul>
+                <h3 class="text-white m-t-0 m-b-5">Impact Lab</h3>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="col-lg-12 tabs-iconbox">
+    <div class="row tab-header">
+        <div class="container">
+            <div class="row">
+                <ul class="nav nav-tabs" role="tablist">
+                    <!--<li role="presentation" class="active"><a href="#about" aria-controls="about" role="tab" data-toggle="tab">About</a></li>
+                    <li role="presentation"><a href="#mentors" aria-controls="mentors" role="tab" data-toggle="tab">Mentors</a></li>
+                    <li role="presentation"><a href="#experts" aria-controls="experts" role="tab" data-toggle="tab">Experts</a></li>
+                    <li role="presentation"><a href="#resources" aria-controls="resources" role="tab" data-toggle="tab">Resources</a></li>
+                    <li role="presentation"><a href="#labs" aria-controls="labs" role="tab" data-toggle="tab">Labs</a></li>
+                    <li role="presentation"><a href="#projects" aria-controls="projects" role="tab" data-toggle="tab">Projects</a></li>
+                    <li role="presentation"><a href="#investors" aria-controls="investors" role="tab" data-toggle="tab">Investors</a></li>
+                    <li role="presentation"><a href="#incubators" aria-controls="incubators" role="tab" data-toggle="tab">Incubators</a></li>-->
+                      <li role="presentation" class="active"><a href="impact-lab.php">About</a></li>
+                    <li role="presentation"><a href="mentors.php">Mentors</a></li>
+                    <li role="presentation"><a href="experts.php">Experts</a></li>
+                    <li role="presentation"><a href="resources.php">Resources</a></li>
+                    <li role="presentation"><a href="labs.php">Labs</a></li>
+                    <li role="presentation"><a href="projects.php">Projects</a></li>
+                    <li role="presentation"><a href="investors.php">Investors</a></li>
+                    <li role="presentation"><a href="incubators.php">Incubators</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>    
+    <div class="tab-container">
+            <div class="row">
+                <div class="col-md-12 p-b-30 p-t-50 light-grey-bg">
+                    <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                        <h4 class="text-center sub-heading em line-top"><strong>"No Idea of impact in the world should suffer due to lack of guidance, support and funding"</strong></h4>
+                        <h5 class="text-center sub-heading em">"It is cloud (pre) incubation program for impact ideas coming out through students studying in colleges or through independent individuals.  We nurture these ideas with the help of network of well qualified mentors, experts & professionals. Once ideas are matured, we help them connect with right Incubators,Accelerators, and/or Impact investors for further growth."</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 p-b-30 p-t-50">
+                    <div class="container">
+                        <h4 class="text-center sub-heading em line-top m-b-25"><strong>For Students and Purpose Driven Founders</strong></h4>
+                        <div class="col-md-6">
+                            <img src="img/driven-map.png" class="img-resposive m-b-25">
+                            <ul class="list-unstyled im-arrow-list">
+                                <li>Doesn't matter where are you from</li>
+                                <li>Doesn't matter what you studied</li>
+                                <li>Doesn't matter where you study</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled im-arrow-list p-30 light-grey-bg">
+                                <li>Identify purpose basis individual passion & caliber</li>
+                                <li>Sharpen the entrepreneurial idea & shape up strong business model</li>
+                                <li>Shape up impactful investor deck</li>
+                                <li>Access to global network of Mentors, Experts,Founders & Investors</li>
+                                <li>Guidance on product development, early prototype & execution</li>
+                                <li>Opportunity to get idea listed on Impact Lab</li>
+                                <li>Network opportunity for team building, collaboration & growth</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 p-b-30 p-t-50 lighterGreyBg">
+                    <div class="container">
+                        <h4 class="text-center sub-heading em line-top m-b-25"><strong>Idea Screening Process</strong></h4>
+                        <ul class="list-inline network-cloud">
+                            <li><img src="img/founder.png" class="img-resposive"></li>
+                            <li><img src="img/founders-day-series.png" class="img-resposive"></li>
+                            <li><img src="img/network.png" class="img-resposive"></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 p-b-30 p-t-50 light-grey-bg">
+                    <div class="container">
+                        <h2 class="text-center im-heading line-top m-b-25"><span class="medium-font">FROM BEING <span class="h1 bold-font">SOLO</span> TO BELONG TO <span class="h1 bold-font">COMMUNITY</span> OF PURPOSE DRIVEN PEOPLE AT IMPACT LAB & BUILD PURPOSE DRIVEN BUSINESSES</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 p-t-50">
+                <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                    <h4 class="text-center sub-heading em line-top"><strong>Key Benefits to The Participating Founders</strong></h4>
+                    <div class="row m-b-30 p-t-30">
+                        <div class="col-md-3 text-center im-icon-col">
+                            <i class="icon2"></i>
+                            <h5>IDEA SCREENING THROUGH FOUNDER'S DAY SERIES</h5>
+                        </div>
+                        <div class="col-md-3 text-center im-icon-col">
+                            <i class="icon3"></i>
+                            <h5>PERSONALIZED COACHING</h5>
+                        </div>
+                        <div class="col-md-3 text-center im-icon-col">
+                            <i class="icon4"></i>
+                            <h5>ACCESS TO NETWORK OF MENTORS/EXPERTS</h5>
+                        </div>
+                        <div class="col-md-3 text-center im-icon-col">
+                            <i class="icon5"></i>
+                            <h5>FUNDING & INCUBATION FACILITATION</h5>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled text-right em">
+                        <li>+ Connect to professional services required to a startup<br>
+                        <small>(Only for India based startups)</small></li>
+                        <li>+ Opportunity for collaboration with other founders</li>
+                        <li>+ Consultancy on tech infrastructure</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-12 light-grey-bg">
+                <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                    <h2 class="im-heading text-center m-b-30 p-b-20">DEDICATED IMPACT ENTREPRENERUSHIP LAB PROGRAM FOR EDUCATIONAL INSTITUTES</h2>
+                    <h4 class="text-center sub-heading em line-top"><strong>Work dynamics, students’ preferences & expectations are changing that need attention</strong></h4>
+                    <h5 class="text-center sub-heading em">“Institutes need to encourage entrepreneurship to remain relevant in times to come”</h5>
+                    <div class="row m-b-30 p-t-30">
+                        <div class="col-md-4 im-icon-col m-b-25">
+                            <i class="icon6"></i>
+                            <h4>Students</h4>
+                            <ul class="list-unstyled im-arrow-list">
+                                <li>Want to explore entrepreneurial ventures</li>
+                                <li>Are open to work with growing startups</li>
+                                <li>Need nurturing support for their dreams</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4 im-icon-col m-b-25">
+                            <i class="icon7"></i>
+                            <h4>Institutes</h4>
+                            <ul class="list-unstyled im-arrow-list">
+                                <li>Need differentiation in competitive environment</li>
+                                <li>Meet expectations of students on entrepreneurship</li>
+                                <li>Find difficult to build strong network of mentors & experts</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4 im-icon-col">
+                            <i class="icon8"></i>
+                            <h4>Regulatory bodies & environment</h4>
+                            <ul class="list-unstyled im-arrow-list">
+                                <li>Regulatory bodies are considering ranking of institutes basis number of new ventures emerged</li>
+                                <li>Growing number of companies preferring to hire students with entrepreneurial mindset</li>
+                                <li>Governments are aggressively pushing for entrepreneurial culture</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled text-right em">
+                        <li>“Institutes need to encourage entrepreneurship to remain relevant in times to come”</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-12 p-t-50">
+                <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                    <h4 class="text-center sub-heading em line-top"><strong>Key benefits to the Institute</strong></h4>
+                    <div class="row m-b-30 p-t-30">
+                        <div class="col-md-2 text-center im-icon-col m-b-25">
+                            <i class="icon9"></i>
+                            <h5>EDC POWERED BY SOCIOCHARGE</h5>
+                        </div>
+                        <div class="col-md-2 text-center im-icon-col m-b-25">
+                            <i class="icon10"></i>
+                            <h5>IMPACT SESSIONS BY MENTORS & EXPERTS</h5>
+                        </div>
+                        <div class="col-md-2 text-center im-icon-col m-b-25">
+                            <i class="icon11"></i>
+                            <h5>BRANDING & NETWORKING SUPPORT</h5>
+                        </div>
+                        <div class="col-md-2 text-center im-icon-col m-b-25">
+                            <i class="icon1"></i>
+                            <h5>BENEFITS IN TRAININGS & PLACEMENTS</h5>
+                        </div>
+                        <div class="col-md-2 text-center im-icon-col m-b-25">
+                            <i class="icon12"></i>
+                            <h5>COST EFFECTIVE</h5>
+                        </div>
+                        <div class="col-md-2 text-center im-icon-col">
+                            <i class="icon13"></i>
+                            <h5>VENTURES FROM THE INSTITUTES</h5>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled text-right em">
+                        <li>+ Impact profile on Sociocharge showcasing ventures<br>
+                        <small>(Ventures from the students of the institute)</small></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-12 p-b-30">
+                <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                    <h4 class="text-center sub-heading em line-top"><strong>Key benefits to the participating students</strong></h4>
+                    <div class="row m-b-30 p-t-30">                        
+                        <div class="col-md-5">
+                            <div class="row">
+                                <div class="col-md-6 text-center im-icon-col m-b-25">
+                                    <i class="icon2"></i>
+                                    <h5>PERSONALIZED ATTENTION</h5>
+                                </div>
+                                <div class="col-md-6 text-center im-icon-col m-b-25">
+                                    <i class="icon1"></i>
+                                    <h5>IMPACT SESSIONS ON ENTREPRENEURSHIP</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="row">                                
+                                <div class="col-md-4 text-center im-icon-col m-b-25">
+                                    <i class="icon3"></i>
+                                    <h5>ACCESS TO NETWORK OF MENTORS/EXPERTS</h5>
+                                </div>
+                                <div class="col-md-4 text-center im-icon-col m-b-25">
+                                    <i class="icon4"></i>
+                                    <h5>FUNDING & INCUBATION FACILITATION</h5>
+                                </div>
+                                <div class="col-md-4 text-center im-icon-col m-b-25">
+                                    <i class="icon14"></i>
+                                    <h5>CERTIFICATE ON IMPACT ENTREPRENEURSHIP</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled text-right em">
+                        <li>+ Connect to professional services required to a startup<br>
+                        <small>(Only for India based startups)</small></li>
+                        <li>+ Opportunity for collaboration with other founders</li>
+                        <li>+ Consultancy on tech infrastructure</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 p-b-30 p-t-50 light-grey-bg">
+                    <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                        <h4 class="text-center sub-heading em line-top"><strong>FOR OTHER STAKE HOLDERS IN THE ECOSYSTEM</strong></h4>
+                        <h5 class="text-center sub-heading em">If you would like to get engaged as Mentor, Expert, Professional or Investors</h5>
+                        <h4 class="text-center sub-heading em"><strong>OR</strong></h4>
+                        <h5 class="text-center sub-heading em">If you represent incubator or accelerator and would like to engage with us</h5>
+                        <p class="text-center m-t-30"><a href="javascript:void(0)" class="btn btn-success" data-toggle="modal" data-target="#contactUs">Connect with us</a></p>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+<div class="clearfix"></div>
+<!--<section class="query-form">
+    <div class="container text-white">
+        <h2 class="text-center m-b-20">For any query, please get in touch</h2>
+        <p class="text-center"><button type="button" class="ct-btn" data-toggle="modal" data-target="#contactUs">Contact Us</button></p>
+    </div>
+</section>-->
+<?php include("footer.php")?>
+<script>
+$(document).ready(function() {
+    $(".tabs-menu a").click(function(event) {
+        event.preventDefault();
+        $(this).parent().addClass("active");
+        $(this).parent().siblings().removeClass("active");
+        var tab = $(this).attr("href");
+        $(".tab-content").not(tab).css("display", "none");
+        $(tab).fadeIn();
+        //$(".tree").hide();
+    });
+});
+</script>
+</body>
+</html>

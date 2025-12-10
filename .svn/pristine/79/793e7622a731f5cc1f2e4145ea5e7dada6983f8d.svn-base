@@ -1,0 +1,254 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	/**
+		#	All classes start with capital letter.
+		#	Stock interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addStock, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setStock, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listStock etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isStock, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all database related issue of Member Management.
+	*/
+
+	class Campaign
+	{
+		var $objDbCon;	// For Connection
+		var $intPages;
+		
+		function Campaign()		//	Constructor.
+		{   				
+			$this->objDbCon = new Database();		
+			$this->objFunctions = new Functions();
+		}	//	End: Constructor.
+
+	
+		
+		
+			
+			function addCampaign($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				$cause = implode(",",$_REQUEST['cause']);
+
+			$selectSql=$this->objDbCon->dbQuery("select * from `tblcampaign1` where id='".$_REQUEST['id']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($selectSql) > 0){
+						
+						
+						
+						
+						$sql="UPDATE `tblcampaign1` SET camp_name = '".$_REQUEST['camp_name']."', start_date = '".$_REQUEST['sdate']."', end_date = '".$_REQUEST['edate']."', causes = '".$cause."', code_type = '".$_REQUEST['code_type']."', code_qty = '".$_REQUEST['code_qty']."', store_id = '".$_REQUEST['store']."', vendor_id = '".$_REQUEST['vendor']."', url = '".$_REQUEST['return_url']."',  poston = now(), `status` = '1' WHERE `id` = ".$_REQUEST['id'];
+						
+					//	die($sql);
+						
+						
+						
+						$this->objDbCon->updateQuery($sql);
+						return true;
+					}
+					else{
+						
+					//	die("INSERT INTO `tblcampaign1` (`company_name`, `retail_store`, `email`, `password`,`street`, `city`, `zip`, `country`,`region`, `telephone`, `logo`, `created_at`, `status`, `poston`) VALUES ('".$_REQUEST['company_name']."', '".$_REQUEST['retail_store']."', '".$_REQUEST['email']."','".md5($_REQUEST['password'])."', '".$_REQUEST['street']."', '".$_REQUEST['city']."', '".$_REQUEST['zip']."', '".$_REQUEST['country']."', '".$_REQUEST['state']."', '".$_REQUEST['phone']."', '".$logo."', now(), '1', now())");
+						
+				$this->objDbCon->insertQuery("INSERT INTO `tblcampaign1` (camp_name, start_date, end_date, causes,code_type, code_qty, store_id, vendor_id,url, `status`, `poston`) VALUES ('".$_REQUEST['camp_name']."', '".$_REQUEST['sdate']."', '".$_REQUEST['edate']."','".$cause."', '".$_REQUEST['code_type']."', '".$_REQUEST['code_qty']."', '".$_REQUEST['store']."', '".$_REQUEST['vendor']."', '".$_REQUEST['return_url']."',  '1', now())");
+				
+		
+				
+			//$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+					}
+			
+		}	//	End: addUser()
+		
+		function generateCode($row)
+		{
+			$rno = $this->objFunctions->randCodeNum(7);
+			$vname = $this->objFunctions->getVendorCode($row->vendor_id);
+			//$vcode = strtoupper(substr($vname,3)).$rno."SC";
+			$vcode = $vname.$rno;
+			return $vcode;
+		}
+		
+		function addCodes($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+					$selectSql=$this->objDbCon->dbQuery("select * from `tblcampaign1` where id='".$_REQUEST['id']."'");
+					$objRsRow = $this->objDbCon->fetchRows();
+					if($objRsRow->code_type=='2' || $objRsRow->code_type=='3')
+					{
+						$qty = $_REQUEST['code_qty'];
+						$qt = 1;
+					}
+					else
+					{
+						$qty = 1;
+						$qt = $_REQUEST['code_qty'];
+					}
+					for($i=1;$i<=$qt;$i++)
+					{
+						if($objRsRow->causes!='') $iscause = 'Y';
+						else $iscause='N';
+						$randcode = $this->generateCode($objRsRow);
+						$sql="INSERT INTO `tblcodes` (`company_id`, `camp_id`, `storeid`, `codetype`,`qty`, `is_cause`, `couponcode`, `couponamount`, `status`, `startdate`, `enddate`, `poston`) VALUES ('".$objRsRow->vendor_id."', '".$objRsRow->id."', '".$objRsRow->store_id."', '".$objRsRow->code_type."','".$qty."','".$iscause."', '".$randcode."', '".$_REQUEST['code_amount']."','1', '".$objRsRow->start_date."', '".$objRsRow->end_date."',  now())";
+						$this->objDbCon->insertQuery($sql);
+					}
+						return true;
+					
+			
+		}	//	End: addUser()
+			
+			
+			
+				function listCampaigns(){
+					if($_SESSION['type']=='brand') $cond=" where vendor_id='".$_SESSION['uid']."'";
+					else $cond='';
+						$strSql="SELECT *  from tblcampaign1".$cond;
+						
+						$objRs = $this->objDbCon->dbQuery($strSql);
+						
+					return $objRs;
+				}
+
+				function listCodes($id){
+						$strSql="SELECT *  from tblcodes where camp_id='".$id."'";
+						$objRs = $this->objDbCon->dbQuery($strSql);
+						
+					return $objRs;
+				}
+function getCampaign($catname){
+				global $pre;
+				$strSql="select * from  tblcampaign1 where id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow;
+	    	}
+			function getStore($catname){
+				global $pre;
+				$strSql="select store_name from  tblstore where id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow->store_name;
+	    	}
+			function getVendor($catname){
+				global $pre;
+				$strSql="select company_name from  tbl_vendor where vendor_id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow->company_name;
+	    	}
+
+			function downloadCodes($tmprs)
+{
+		global $pre;
+		$objRs = $tmprs;
+		
+		$header = "Company\t Store\t Campaign\t Code\t Code Amount\t Start Date\tEnd Date\t Code Type\t Is Cause\t  Date\r\n";		
+				while($row = mysqli_fetch_array( $objRs ) )
+				{
+				$vendor = $this->getVendor($row['company_id']);
+				$store = $this->getStore($row['storeid']);
+				$campaign = $this->getCampaign($row['camp_id']);	
+				
+				if($row['code_type']=='1') $type='One time use only';
+				else $type='One time one user';
+				
+				
+				$line = '"'.$vendor.'"'."\t".'"'.$store.'"'."\t".'"'.$campaign->camp_name.'"'."\t".'"'.trim($row['couponcode']).'"'."\t".'"'.trim($row['couponamount']).'"'."\t".'"'.trim($row['startdate']).'"'."\t".'"'.trim($row['enddate']).'"'."\t".'"'.trim($type).'"'."\t".'"'.trim($row['is_cause']).'"'."\t".'"'.date('dS M Y h:i:s A',strtotime($row['poston'])).'"';
+							$data .= trim( $line ) . "\n";
+				}
+			$data = str_replace( "\r" , "" , $data );
+			if ( $data == "" )
+			{
+			    $data = "\n(0) Records Found!\n";                        
+			}
+		//	print "$header\n$data";
+		//die();
+		
+			//header("Content-type: application/octet-stream");
+			header('Content-type: text/xls; charset=UTF-8');
+			header("Content-Disposition: attachment; filename=suggestion-".date('Y-m-d').".xls");
+			header("Pragma: no-cache");
+			header("Expires: 0");
+			print "$header\n$data";
+	
+			die();
+	
+}
+			
+			
+			function delCampaign($tmpId)
+			{
+				$strSql = "DELETE FROM tblcampaign1 WHERE id IN (".$tmpId.")";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+				
+				return $bolStatus;
+			}	//	End: delArticle()
+			
+
+			
+// END VENDOR DETAILS
+function updateVenderCSV($tmpQueryValue,$id=''){ 
+					global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+					global $strUploadAbsPath,$pre;
+					$flag=0;
+					$csv = array();
+				// check there are no errors
+				if($_FILES['orderstatus']['error'] == 0){
+					$name = $_FILES['orderstatus']['name'];
+					$ext = strtolower(end(explode('.', $_FILES['orderstatus']['name'])));
+					$type = $_FILES['orderstatus']['type'];
+					$tmpName = $_FILES['orderstatus']['tmp_name'];
+				
+					// check the file is a csv
+					if($ext === 'csv'){
+						if(($handle = fopen($tmpName, 'r')) !== FALSE) {
+							// necessary if a large csv file
+							set_time_limit(0);
+							$row = 0;
+							while(($data = fgetcsv($handle, 1000, ',')) !== FALSE) {
+								// number of fields in the csv
+								$num = count($data);
+									//print_r($data);
+									//die;
+								$row;
+								// get the values from the csv
+								$csv[$row]['row1'] = $data[0];
+								$csv[$row]['row2'] = $data[1]; 
+								$csv[$row]['row3'] = $data[2];
+								$csv[$row]['row4'] = $data[3];
+								
+							if($row>0){
+							
+							$this->objDbCon->execQuery("INSERT INTO `tblcampaign1_payment` (`vendorid`, `payment`, `chequeno`, `payment_date`, `poston`) VALUES ( '".$csv[$row]['row1']."', '".$csv[$row]['row2']."', '".$csv[$row]['row3']."', '".$csv[$row]['row4']."', now())");
+							
+									//$_SESSION['records']=	$row;
+								}    
+
+								// inc the row
+								$row++;
+								$flag=1;
+							} //die;
+							fclose($handle);
+						}
+					}
+				}
+				return $affRows;
+			}
+
+
+
+
+
+	}
+?>

@@ -1,0 +1,270 @@
+<?php
+include("conf.php");
+$page='es';
+$metatitle='Customer Engagement Platform/Solution, Corporate Social Responsibility(CSR)';
+$metakeyword='customer engagement platform, customer loyalty programs, customer engagement solution, brand purpose, customer insight, corporate social responsibility, social responsibility of business, brands that support causes, corporate social responsibility initiatives';
+$metadesc='Sociocharge is beneficial for Enterprises  as it provides them customer engagement platform by adopting corporate social responsibility cause which in turn adds to their brand purpose.';
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<?php include("head.php")?>
+<body>
+<?php include("header.php")?>
+<section class="sub-header auto">
+    <div class="container-fluid sub-header-opicity p-t-15">
+        <div class="row">
+            <div class="container">
+                <ul class="list-inline inner-breadcrumb text-white breadcrumb m-b-5 p-0">
+                    <li><a href="<?=$strSiteUrl?>">Sociocharge</a></li>
+                    <li>Brands</li>
+                </ul>
+                <h3 class="text-white m-t-0 m-b-5">Enterprise Solution</h3>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="light-grey-bg container-fluid">
+    <div class="container e-s-info m-t-20 m-b-20 p-b-20 p-t-20">
+        <h5 class="text-center sub-heading em line-top">“Consumers gravitate towards brands that they trust and find authentic. In an increasing media clutter, brands without larger purpose stand every chance of becoming irrelevant.”</h5>
+        <!--<div class="col-md-6 e-s-info-col">
+            <h3 class="bold-font m-b-20">Do you know?</h3>
+            <ul class="list-unstyled line-style">
+                <li>81% 0f Millennials are willing to spend more on product/service if it comes from sustainable brands *</li>
+                <li>They want brands to actively invested in the betterment of society and solution of social problems</li>
+                <li>They want an opportunity to give back whether its with gift of their time or their money</li>
+                <li>More than 9 out of 10 would switch brands to one associated with causes **</li>
+                <li class="text-green no-list em">*Nielsen corporate sustainability report, 2015<br>
+                    **Study done at Hass school of Business at Berkeley, California</li>
+            </ul>
+        </div>
+        <div class="col-md-6 e-s-info-col">
+            <h3 class="bold-font m-b-20">To become future ready</h3>
+            <ul class="list-unstyled line-style">
+                <li>Understand your customers better</li>
+                <li>Respect their aspirations</li>
+                <li>Become brand they want to see</li>
+                <li>Involve them in your good works</li>
+            </ul>
+        </div>-->
+    </div>
+</section>
+<section>
+    <div class="container w-w-d">
+        <h3 class="text-center p-b-20 m-t-0 heading-style m-space-heading-brand"><strong>Pressing challenges before brands</strong></h3>
+        <!--<h5 class="s-heading text-center m-b-50 p-b-30">Become future ready now before its too late</h5>-->
+        <div class="col-md-3 brand-block m-space">
+            <figure><i class="icon customer-insights"></i></figure>
+            <div class="line top"></div>
+            <h4 class="p-t-50 text-center"><strong>Customer insights</strong></h4>
+            <p class="p-b-20 text-center info">Brands, especially physical retailers lack the insight of customers changing aspirations &amp; behavior.</p>
+            <div class="line bottom"></div>
+        </div>
+        <div class="col-md-3 brand-block m-space">
+            <figure><i class="icon communication"></i></figure>
+            <div class="line top"></div>
+            <h4 class="p-t-50 text-center"><strong>Communication</strong></h4>
+            <p class="p-b-20 text-center info">Lack of customer data affects the way communication is established with the customers.</p>
+            <div class="line bottom"></div>
+        </div>
+        <div class="col-md-3 brand-block m-space">
+            <figure><i class="icon brand-equity"></i></figure>
+            <div class="line top"></div>
+            <h4 class="p-t-50 text-center"><strong>Brand equity</strong></h4>
+            <p class="p-b-20 text-center info">How to differentiate brands from the competitions, build brand equity, drive brand loyalty and advance brand advocacy by the customers. Brand advocacy by the customers is the surest way to drive sales.</p>
+            <div class="line bottom"></div>
+        </div>
+        <div class="col-md-3 brand-block m-space1">
+            <figure><i class="icon employees-motivation"></i></figure>
+            <div class="line top"></div>
+            <h4 class="p-t-50 text-center"><strong>Employees motivation</strong></h4>
+            <p class="p-b-20 text-center info">How to keep employees inspired &amp; motivated. Besides, attracting the best talent &amp; reduce the attrition are the two most fundamental challenges for businesses.</p>
+            <div class="line bottom"></div>
+        </div>
+    </div>
+</section>
+<section class="light-grey-bg">
+    <div class="container w-w-d">
+        <h3 class="text-center p-b-20 m-t-0 heading-style"><strong>We are here to help</strong></h3>
+        <div class="col-md-8 col-md-offset-2">
+            <h5 class="s-heading text-center">Our cloud native purpose driven customer engagement (PDCE) solution helps brands engage their customers around shared causes that they both care about. PDCE helps build strong emotional connect between brands and their customers. It helps advancing brand advocacy by the customers that results in repeat visits and more sales.</h5>
+        </div>
+        <div class="col-md-3 text-center data-help">
+            <i class="icon customers-data m-b-20"></i>
+            <h4><strong>Customer Insights</strong></h4>
+            <p>Enhance customer experience while they shop by helping them support a cause they care. Learn more about customers aspirations &amp; changing behavior.</p>
+        </div>
+        <div class="col-md-3 text-center data-help">
+            <i class="icon improving-marketing-roi m-b-20"></i>
+            <h4><strong>Optimize Marketing ROI</strong></h4>
+            <p>Leverage opportunity of customer engagement by helping them share about good work of brand in their social network. Amplify brand advocacy through word of mouth.</p>
+        </div>
+        <div class="col-md-3 text-center data-help">
+            <i class="icon brand-building m-b-20"></i>
+            <h4><strong>Business growth</strong></h4>
+            <p>Differentiate brand from the competitions by customer brand advocacy derived from emotional connect with customers. Increase repeat visits and sales.</p>
+        </div>
+        <div class="col-md-3 text-center data-help">
+            <i class="icon attract-retain-talent m-b-20"></i>
+            <h4><strong>Attract talent</strong></h4>
+            <p>Amplify brand’s authentic purpose with customer participation attract talent.</p>
+        </div>
+    </div>
+</section>
+<section>
+    <div class="container w-w-d">
+        <h3 class="text-center p-b-20 m-t-0 heading-style"><strong>How PDCE works</strong></h3>
+        <div class="col-md-8 col-md-offset-2">
+            <h5 class="s-heading text-center">Our Do It By Yourself (DIY) solution helps brands run customer empowered cause marketing campaigns aligned with brand purpose &amp; vision.<br>
+Customers develop positive perception of the brand due to their ideas about how socially responsible the brand is and that that cause related marketing programs enable them to support causes customers care about. Brand image stemming out from CRM strategies exert important influence on customers’ ideas about brand distinctiveness, credibility, attractiveness &amp; buying intentions.</h5>
+        </div>
+        <div class="col-md-3 pdce-col">
+            <h4><span class="text-green">#01</span><br> Cause selection <i class="icon arrow-pdce"></i></h4>
+            <p>Brands choose the causes to support as per their brand purpose &amp; social objectives. Brands can choose the NGOs/Causes local to specific geographies</p>
+        </div>
+        <div class="col-md-3 pdce-col">
+            <h4><span class="text-green">#02</span><br> Campaign creation <i class="icon arrow-pdce"></i></h4>
+            <p>Brands create & schedule campaigns</p>
+        </div>
+        <div class="col-md-3 pdce-col">
+            <h4><span class="text-green">#03</span><br> Activation & viral push <i class="icon arrow-pdce"></i></h4>
+            <p>Customers participate in the campaigns and share about brand purpose in their social media</p>
+        </div>
+        <div class="col-md-3 pdce-col">
+            <h4><span class="text-green">#04</span><br> Contribution management <i class="icon arrow-pdce"></i></h4>
+            <p>We manage end-to-end contribution disbursment to causes on brands' behalf</p>
+        </div>
+    </div>
+</section>
+<section class="light-grey-bg">
+    <div class="container w-w-d">
+        <h3 class="text-center p-b-50 m-t-0 m-b-50 heading-style m-space-heading"><strong>Premium Benefits</strong></h3>
+        <div class="col-md-5 benefits-img visible-md visible-lg visible-sm">
+            <div class="p-20 p-t-0 p-b-0">
+                <img src="img/premium-benefits.png" class="img-responsive">
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="col-md-12 benefits-block">
+                <figure>
+                    <div class="line top"></div>
+                    <i class="icon instant-ad"></i>
+                    <div class="line bottom"></div>
+                </figure>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <h5 class="bold-font">Instant ad / coupon serving technology</h5>
+                        <p>Serve relevant deals instantly to participating customers &amp; improve conversion rate.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 benefits-block">
+                <figure>
+                    <div class="line top"></div>
+                    <i class="icon flexible-feeback"></i>
+                    <div class="line bottom"></div>
+                </figure>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <h5 class="bold-font">Flexible feeback mechanism</h5>
+                        <p>Get instant feedback from customers to track NPS.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 benefits-block">
+                <figure>
+                    <div class="line top"></div>
+                    <i class="icon data-insights"></i>
+                    <div class="line bottom"></div>
+                </figure>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <h5 class="bold-font">Data insights and personalization</h5>
+                        <p>Derive data insights and re-engage with customers to increase sales.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 benefits-block">
+                <figure>
+                    <div class="line top"></div>
+                    <i class="icon employees-engagement"></i>
+                    <div class="line bottom"></div>
+                </figure>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <h5 class="bold-font">Employees engagement</h5>
+                        <p>Inspire employees by engaging them on brand purpose</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 benefits-block">
+                <figure>
+                    <div class="line top"></div>
+                    <i class="icon sustainbility-management"></i>
+                    <div class="line bottom"></div>
+                </figure>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <h5 class="bold-font">CSR and Sustainbility management solution (advanced)</h5>
+                        <p>Manage your CSR &amp; Sustainability efforts in a simple, transparent &amp; measurable manner by actively engaging employees &amp; customers</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section>
+    <div class="container">
+        <p class="text-center m-b-50 m-t-50"><a class="btn btn-success btn-lg" href="<?=$strSiteUrl?>plans-and-pricing.php"><i class="icon subscription"></i>Subscription Plans</a></p>
+    </div>
+</section>
+<section class="query-form">
+    <div class="container text-white">
+        <h2 class="text-center m-b-20">Register and build your impact profile today. Its free to join.</h2>
+        <!--<h5 class="s-heading text-center p-b-20">Causes that need our attention, explore to know more</h5>-->
+        <p class="text-center"><a href="https://www.sociocharge.com/members/" class="ct-btn">Register Now</a></p>
+    </div>
+</section>
+<!--<section class="testimonial-bg">
+    <div class="container">
+        <div id="testi-control" class="carousel slide" data-ride="carousel">
+             Indicators 
+            <ol class="carousel-indicators">
+                <li data-target="#testi-control" data-slide-to="0" class="active"></li>
+                <li data-target="#testi-control" data-slide-to="1"></li>
+                <li data-target="#testi-control" data-slide-to="2"></li>
+            </ol>
+
+             Wrapper for slides 
+            <div class="carousel-inner" role="listbox">
+                <div class="item active">
+                    <div class="col-lg-8 col-lg-offset-2 text-center testimonial text-white">
+                        <i class="icon i-quote m-b-20"></i>
+                        <div class="name text-uppercase"><strong>sam jones</strong></div>
+                        <div class="post-name m-b-20"><small>Director</small></div>
+                        <p class="quote">Corem ipsum dolor sit amet consecter adipsicing elit sed usm tempor incididunt  aret dolore magna aliqua dolor quis nostru alexercitation ulamco laborisa tempor sed bceaoan lorem ipsum dolor comoda sit amet ipsum dolor consecteuter lorem dolor sit amet consectetur adipisicing elit sed eiusmod tempor incididunt labore.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="col-lg-8 col-lg-offset-2 text-center testimonial text-white">
+                        <i class="icon i-quote m-b-20"></i>
+                        <div class="name text-uppercase"><strong>sam jones</strong></div>
+                        <div class="post-name m-b-20"><small>Director</small></div>
+                        <p class="quote">Corem ipsum dolor sit amet consecter adipsicing elit sed usm tempor incididunt  aret dolore magna aliqua dolor quis nostru alexercitation ulamco laborisa tempor sed bceaoan lorem ipsum dolor comoda sit amet ipsum dolor consecteuter lorem dolor sit amet consectetur adipisicing elit sed eiusmod tempor incididunt labore.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="col-lg-8 col-lg-offset-2 text-center testimonial text-white">
+                        <i class="icon i-quote m-b-20"></i>
+                        <div class="name text-uppercase"><strong>sam jones</strong></div>
+                        <div class="post-name m-b-20"><small>Director</small></div>
+                        <p class="quote">Corem ipsum dolor sit amet consecter adipsicing elit sed usm tempor incididunt  aret dolore magna aliqua dolor quis nostru alexercitation ulamco laborisa tempor sed bceaoan lorem ipsum dolor comoda sit amet ipsum dolor consecteuter lorem dolor sit amet consectetur adipisicing elit sed eiusmod tempor incididunt labore.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>-->
+<?php include("footer.php")?>
+</body>
+</html>

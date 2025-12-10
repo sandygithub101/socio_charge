@@ -1,0 +1,2320 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	/**
+		#	All classes start with capital letter.
+		#	Orders interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addOrders, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setOrders, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listOrders etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isOrders, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all database related issue of Member Management.
+	*/
+
+	class DownloadReport1
+	{
+		var $objDbCon;	// For Connection
+		var $intPages;
+		var $cond,$product;
+		function DownloadReport1()		//	Constructor.
+		{   				
+			$this->objDbCon = new Database();
+			$this->objFunctions = new Functions();		
+		}	//	End: Constructor.
+
+function isStockAvailable($row,$pids,$qtys)
+{
+global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre,$sid;
+
+$flag=1;
+$pid1 = explode(",",$pids);
+$qty1 = explode(",",$qtys);
+$pr=0;
+foreach($pid1 as $pp)
+{
+$offer = $this->objFunctions->getRefNo($row['increment_id'],$pp);
+
+//if($this->objFunctions->getNewProductType($pp)=='combo')
+if($offer<>"")
+{
+
+	/*$pid = $this->objFunctions->getMainProduct($pp,'main');
+	$aid = $this->objFunctions->getMainProduct($pp,'addon');
+	$fid = $this->objFunctions->getMainProduct($pp,'freebie');
+	$pqty = $this->objFunctions->getMainProduct($pp,'mainqty');
+	$aqty = $this->objFunctions->getMainProduct($pp,'addonqty');
+	$fqty = $this->objFunctions->getMainProduct($pp,'freebieqty');*/
+
+$pi = explode("-",$offer);
+$pp = $pi[0];
+$pid = $pi[1];
+$fid = $pi[2];
+$aid = $pi[3];
+$o = $this->objFunctions->getOfferDetail($offer);
+$pqty = $o['mainqty'];
+$aqty = $o['addonsqty'];
+$fqty = $o['freebiesqty'];
+	
+		$qty_ordered = $qty1[$pr];
+
+		if($aid<>"") $pid .= ",".trim($aid,",");
+		if($fid<>"") $pid .= ",".trim($fid,",");
+
+		if($aqty<>"") $pqty .= ",".trim($aqty,",");
+		if($fqty<>"") $pqty .= ",".trim($fqty,",");
+
+		$ppid = explode(",",$pid);
+		$ppqty = explode(",",$pqty);
+		//$ffid = explode(",",$fid);
+		//$ffqty = explode(",",$fqty);
+		$p=0;
+$finalqty=0;
+		foreach($ppid as $p_id)
+		{
+		//if($grno<>"") $cond=" and grno='".$grno."'";
+		//$finalqty = number_format($ppqty[$p]*$qty_ordered,0);
+$finalqty = $ppqty[$p]*$qty_ordered;
+			//$selAssStock = "Select * from tbltempstock where comboid='".$pp."' and productid='".$p_id."'".$cond." group by comboid,productid having sum(qty-sold)>=".$finalqty." order by stock_date asc limit 1";
+			$selAssStock = "Select * from tbltempstock where productid='".$p_id."'".$cond." group by productid having sum(qty-sold)>=".$finalqty." order by stock_date asc limit 1";
+//echo($selAssStock."<br>");
+
+			$this->objDbCon->dbQuery($selAssStock);
+				if($this->objDbCon->countRec == 0) 
+				{
+					$objRsRowAss1 = $this->objDbCon->fetchRows();
+					$flag=0;
+					$grno=$objRsRowAss1->grno;
+				}
+			$p++;
+		}
+//die('test');
+		/*$f=0;
+			if($fid<>"" and $fid!=null){
+					$finalqty=0;
+					foreach($ffid as $f_id)
+					{
+						$finalqty = number_format($ffqty[$f]*$qty_ordered,0);
+						$selAssStock = "Select * from tbltempstock where (comboid is null or comboid=0) and productid='".$f_id."'  group by productid having sum(qty-sold)>=".$finalqty." order by stock_date asc limit 1";
+			//echo($selAssStock);
+			//die($selAssStock);
+						$this->objDbCon->dbQuery($selAssStock);
+							if($this->objDbCon->countRec == 0) 
+							{
+								//$objRsRowAss1 = $this->objDbCon->fetchRows();
+								$flag=0;
+							}
+					$f++;
+					}
+			}*/
+	}
+	else
+	{
+		$qty_ordered = number_format($qty1[$pr],0);
+		$selAssStock = "Select * from tbltempstock where productid='".$pp."'".$cond." group by productid having sum(qty-sold)>=".$qty_ordered." order by stock_date asc limit 1";
+//die($selAssStock);
+			$this->objDbCon->dbQuery($selAssStock);
+				if($this->objDbCon->countRec == 0) 
+				{
+					$objRsRowAss1 = $this->objDbCon->fetchRows();
+					$flag=0;
+					//$grno=$objRsRowAss1->grno;
+				}
+	}
+$pr++;
+}
+
+return $flag;
+
+}
+
+function stockOut($row,$pids,$qtys,$mode)
+{
+global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre,$sid;
+			
+$flag=1;
+if($mode['order_mode']=='Replacement') $ordermode = 'Replacement';
+else $ordermode = 'Sold';
+$pid1 = explode(",",$pids);
+$qty1 = explode(",",$qtys);
+$pr=0;
+foreach($pid1 as $pp)
+{
+	
+	/*if($this->objFunctions->getNewProductType($pp)=='combo')
+	{
+
+		$pid = $this->objFunctions->getMainProduct($pp,'main');
+		$aid = $this->objFunctions->getMainProduct($pp,'addon');
+		$fid = $this->objFunctions->getMainProduct($pp,'freebie');
+		$pqty = $this->objFunctions->getMainProduct($pp,'mainqty');
+		$aqty = $this->objFunctions->getMainProduct($pp,'addonqty');
+		$fqty = $this->objFunctions->getMainProduct($pp,'freebieqty');*/
+$offer = $this->objFunctions->getRefNo($row['increment_id'],$pp);
+if($offer<>"")
+{
+$pi = explode("-",$offer);
+$pp = $pi[0];
+$pid = $pi[1];
+$fid = $pi[2];
+$aid = $pi[3];
+$o = $this->objFunctions->getOfferDetail($offer);
+$pqty = $o['mainqty'];
+$aqty = $o['addonsqty'];
+$fqty = $o['freebiesqty'];
+
+
+			$qty_ordered = $qty1[$pr];
+
+			if($aid<>"") $pid .= ",".trim($aid,",");
+			if($fid<>"") $pid .= ",".trim($fid,",");
+
+			if($aqty<>"") $pqty .= ",".trim($aqty,",");
+			if($fqty<>"") $pqty .= ",".trim($fqty,",");
+
+			$ppid = explode(",",$pid);
+			$ppqty = explode(",",$pqty);
+			
+$p=0;
+$grno='';
+
+			foreach($ppid as $p_id)
+			{
+				
+				//if($grno<>"") $cond=" and grno='".$grno."'";
+				$finalqty = $ppqty[$p]*$qty_ordered;
+
+				$selAssStock = "Select * from tbltempstock where productid='".$p_id."' and qty >= 1 order by stock_date asc limit 1";
+				$this->objDbCon->dbQuery($selAssStock);
+				if($this->objDbCon->countRec != 0) 
+				{
+					while($objRsRowAss1 = $this->objDbCon->fetchRows())
+					{
+
+						$grno=$objRsRowAss1->grno;
+$roid = $this->objFunctions->getROIdbyOrder($row['increment_id']);
+						if($objRsRowAss1->qty > $finalqty){
+					
+						$selAssStock = "update tbltempstock set qty=qty-".$finalqty." where id='".$objRsRowAss1->id."' limit 1";
+						$this->objDbCon->updateQuery($selAssStock);
+						$insStock="insert into tblpackinghistory (comboid,vendorid,roid,productid,stockin,stockout,stocktype,grno,remarks,poston) values ('".$pp."','".$objRsRowAss1->vendorid."','".$roid."','".$p_id."','','".$finalqty."','".$ordermode."','".$grno."','".$row['increment_id']."',now())";
+						$this->objDbCon->insertQuery($insStock);
+						break;
+						}
+						else{
+					
+					
+						$insStock="insert into tblpackinghistory (comboid,vendorid,roid,productid,stockin,stockout,stocktype,grno,remarks,poston) values ('".$pp."','".$objRsRowAss1->vendorid."','".$roid."','".$p_id."','','".$finalqty."','".$ordermode."','".$grno."','".$row['increment_id']."',now())";
+						$this->objDbCon->insertQuery($insStock);
+					
+						$finalqty = $finalqty - $objRsRowAss1->qty;
+
+						$selAssStock = "delete from tbltempstock where id='".$objRsRowAss1->id."' limit 1";
+						$this->objDbCon->execQuery($selAssStock);
+						if($finaqty==0) break;
+						}
+					
+					}
+				}
+$p++;
+			}
+			
+	}
+	else
+	{
+		$finalqty = number_format($qty1[$pr],0);
+		$selAssStock = "Select * from tbltempstock where productid='".$pp."' and qty >=1 group by productid order by stock_date asc limit 1";
+
+		$this->objDbCon->dbQuery($selAssStock);
+				if($this->objDbCon->countRec != 0) 
+				{
+					while($objRsRowAss1 = $this->objDbCon->fetchRows())
+					{
+						$grno=$objRsRowAss1->grno;
+$roid = $this->objFunctions->getROIdbyOrder($row['increment_id']);
+						if($objRsRowAss1->qty > $finalqty){
+					
+						$selAssStock = "update tbltempstock set qty=qty-".$finalqty." where id='".$objRsRowAss1->id."' limit 1";
+						$this->objDbCon->updateQuery($selAssStock);
+	$insStock="insert into tblpackinghistory (comboid,vendorid,roid,productid,stockin,stockout,stocktype,grno,remarks,poston) values ('".$pp."','".$objRsRowAss1->vendorid."','".$roid."','".$pp."','','".$finalqty."','".$ordermode."','".$grno."','".$row['increment_id']."',now())";
+	
+						$this->objDbCon->insertQuery($insStock);
+						break;
+						}
+						else
+						{
+						
+						$insStock="insert into tblpackinghistory (comboid,vendorid,roid,productid,stockin,stockout,stocktype,grno,remarks,poston) values ('".$pp."','".$objRsRowAss1->vendorid."','".$roid."','".$pp."','','".$objRsRowAss1->qty."','".$ordermode."','".$grno."','".$row['increment_id']."',now())";
+						$this->objDbCon->insertQuery($insStock);
+
+						$finalqty = $finalqty - $objRsRowAss1->qty;
+
+						$selAssStock = "delete from tbltempstock where id='".$objRsRowAss1->id."' limit 1";
+						$this->objDbCon->execQuery($selAssStock);
+						if($finaqty==0) break;
+						}
+					}
+				}
+			
+	}
+
+}
+//die();
+return $flag;
+
+}
+
+
+function updateStock($row,$pids,$qtys,$mode)
+{
+global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre,$sid;
+
+$pid = explode(",",$pids);
+$qty = explode(",",$qtys);
+
+$flag=$this->isStockAvailable($row,$pids,$qtys);
+//$flag=1;
+if($flag){
+//die($pids." ".$qtys." ");
+	$flag1=$this->stockOut($row,$pids,$qtys,$mode);
+	$this->addGatepass($pids,$qtys,$mode);
+return true;
+}
+else
+{
+	return false;
+}
+
+}
+
+
+function addGatepass($pids,$qtys,$mode)
+{
+$pnames = $this->objFunctions->getAllProductsGTP($pids);
+
+$pid = explode(",",$pids);
+$qty = explode(",",$qtys);
+$k=0;
+foreach($pid as $p)
+{
+	$prd[$p] = $qty[$k];
+$k++;
+}
+asort($pid);
+$qtys='';
+foreach($pid as $p)
+{
+	$qtys.=$prd[$p].",";
+}
+$pids = implode(",",$pid);
+$qtys = rtrim($qtys,",");
+
+//die($qtys);
+
+	if($mode['order_mode']=='Replacement') $purpose='Replacement';
+	elseif($mode['order_mode']=='COD' || $mode['order_mode']=='COD-OL') $purpose = 'Sale COD';
+	else $purpose = "Sale Prepaid";
+$selSql = "select * from tbl_gatepass where courier_name='".$mode['cs']."' and date(gtp_date)=date(now()) and gtp_purpose='".$purpose."'";
+$this->objDbCon->dbQuery($selSql);
+	if($this->objDbCon->countRec > 0) 
+	{
+		$objRsRow = $this->objDbCon->fetchRows();
+		$selSql = "select * from tbl_products where prd_ids ='".$pids."' and prd_getpssid='".$objRsRow->gtp_id."'";
+		//die($selSql);
+		$this->objDbCon->dbQuery($selSql);
+		if($this->objDbCon->countRec > 0) 
+		{
+			//$updStock = "update tbl_products set prd_qty=prd_qty+".$qty." where prd_name ='".$pid."' and prd_getpssid='".$objRsRow->gtp_id."'";
+			//$this->objDbCon->updateQuery($updStock);
+			$updStock = "update tbl_products set prd_packet=prd_packet+1 where prd_ids ='".$pids."' and prd_qty ='".$qtys."' and prd_getpssid='".$objRsRow->gtp_id."'";
+			$this->objDbCon->updateQuery($updStock);
+$this->objDbCon->updateQuery("update tblpackinghistory set gtpid='".$objRsRow->gtp_id."' where comboid in (".$pids.") and (gtpid='' or gtpid is null) and date(poston)='".date('Y-m-d')."'");
+		}
+		else
+		{
+			//$strSql = "INSERT INTO `tbl_products` (`prd_getpssid` ,`prd_ids` ,`prd_name` ,`prd_conname` ,`prd_warehouse` ,`prd_qty` ,`prd_code` ,`prd_packet` ,`prd_datets`) VALUES ('".$objRsRow->gtp_id."', '".$pids."','".$pnames."','','3', '".$qty."', '', '1',CURRENT_TIMESTAMP)";
+
+			$strSql = "INSERT INTO `tbl_products` (`prd_getpssid` ,`prd_ids` ,`prd_name` ,`prd_conname` ,`prd_warehouse` ,`prd_qty` ,`prd_code` ,`prd_packet` ,`prd_datets`) VALUES ('".$objRsRow->gtp_id."', '".$pids."','".addslashes($pnames)."','','3', '".$qtys."', '', '1',CURRENT_TIMESTAMP)";
+
+			$this->objDbCon->insertQuery($strSql);	
+			$this->objDbCon->updateQuery("update tblpackinghistory set gtpid='".$objRsRow->gtp_id."' where comboid in (".$pids.") and (gtpid='' or gtpid is null) and date(poston)='".date('Y-m-d')."'");
+		}
+}
+else
+{
+$strSql = "INSERT INTO `tbl_gatepass` (`gtp_gatepass` ,`courier_name`,`gtp_company` ,`gtp_title` ,`gtp_name` ,`gtp_purpose` ,`gtp_date` ,`gtp_dateauto` ,`gtp_loginuser` ,`gtp_isdelete`) VALUES ('Non Returnable Gatepass', '".$mode['cs']."','mmi', '', '', '".$purpose."', now(), NOW( ) , '".$_SESSION['username']."', '1')";
+//die($strSql);
+$this->objDbCon->insertQuery($strSql);
+
+$id = $this->objDbCon->insertId();
+
+$strSql = "INSERT INTO `tbl_products` (`prd_getpssid` ,`prd_ids` ,`prd_name` ,`prd_conname` ,`prd_warehouse` ,`prd_qty` ,`prd_code` ,`prd_packet` ,`prd_datets`) VALUES ('".$id."', '".$pids."','".addslashes($pnames)."','','3', '".$qtys."', '', '1',CURRENT_TIMESTAMP)";
+$this->objDbCon->insertQuery($strSql);
+$this->objDbCon->updateQuery("update tblpackinghistory set gtpid='".$objRsRow->gtp_id."' where comboid in (".$pids.") and (gtpid='' or gtpid is null) and date(poston)='".date('Y-m-d')."'");
+}
+}
+
+function downloadReport()
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre,$sid;
+if($_SESSION['portal']<>"" and $_SESSION['portal']<>"0") $sid = $this->objFunctions->getStoreId($_SESSION['portal']);
+if($sid==5) $sid=4;
+	if($_REQUEST['cs']=='XB' ||$_REQUEST['cs']=='FF' || $_REQUEST['cs']=='OT' || $_REQUEST['cs']=='TO'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+//$sql = "Select sfog.increment_id,sfog.created_at,sfog.awe,sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfog.customer_telephone,sfoi.name,sfoi.qty_ordered, sfog.grand_total, sfoi.price,sfoi.tax_amount,sfoi.shipping_charge  from ".$pre."sales_flat_order_item as sfoi left join ".$pre."sales_flat_order as sfo on sfoi.order_id=sfo.entity_id left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id  left join ".$pre."sales_flat_quote_address as sfqa on sfo.quote_id = sfqa.quote_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id=".$sid." and sfog.status='readytoship' ".$cond." group by sfo.increment_id,sfoi.name order by sfo.created_at desc";
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.dim_weight,sfog.order_mode, sfog.grand_total,sfog.shipping_charge  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.dim_weight,sfog.grand_total,sfog.shipping_charge  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	//$header = "Order Id\t Pickup Date\t Product Name\t Weight\t Name\tMobile\t Tel Number\tQty\t Address\t State\t City\t Pin\t Any Landmark\t Amount\r\n";	
+$header = "Order Id\t Product Name\t Name\tCity\t Mode\t Amount\tQty\t Weight\tAWB No\tAWB Barcode\r\n";		
+while( $row = mysql_fetch_array( $objRs ) )
+{
+//if($row['city']=='Others') $city = $row['city_other'];
+//else $city = $row['city'];
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights .= $rowItem['weight']." & ";
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);
+	//$custom_options = $this->getCustom($row['quote_item_id']);
+//$line = '"'.$row['increment_id'].'"'."\t".'"'.date('d/m/Y',strtotime($row['created_at'])).'"'."\t".'"'.$row['name'].'"'."\t".'"'.$row['firstname'].' '.$row['lastname'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$row['qty_ordered'].'"'."\t".'"'.$row['street'].'"'."\t".'"'.$row['region'].'"'."\t".'"'.$city.'"'."\t".'"'.$row['postcode'].'"'."\t"."\t".'"'.$row['grand_total'].'"';
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+
+$line = '"'.$row['increment_id'].'"'."\t".'"'.$items.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$qty.'"'."\t".'"'.$row['dim_weight'].'"'."\t".'"'.$awb.'"'."\t".'"*'.$awb.'*"';
+    $data .= trim( $line ) . "\n";
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+//$sql = "Select sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfog.customer_telephone,sfoi.name,sfoi.qty_ordered, sfog.grand_total, sfoi.price,sfoi.tax_amount,sfoi.shipping_charge  from ".$pre."sales_flat_order_item as sfoi left join ".$pre."sales_flat_order as sfo on sfoi.order_id=sfo.entity_id left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id  left join ".$pre."sales_flat_quote_address as sfqa on sfo.quote_id = sfqa.quote_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id=".$sid." and sfog.status='readytoship' ".$cond." group by sfo.increment_id,sfoi.name order by sfo.created_at desc";
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0)".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0) and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	$header = "Booking Date\tAWB No\tOrder Id\t Merchant\tShipping Name\tShipping Add1\tShipping Add2\tShipping City\tShipping State\tShipping Zip\t Shipping TelNo\tShipping MobileNo\tMode\t Collectable Amount\t Qty\t Contents\t Weight(KG)\r\n";		
+while( $row = mysql_fetch_array( $objRs ) )
+{
+	
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfqa.mobileno from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfqa.mobileno from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	//$weights .= $rowItem['weight']." & ";
+	$qty += $rowItem['qty_ordered'];
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+//die($pids." ".$qtys." ".$row['pickup']."<br>");
+
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement' and $row['store_id']!=4)  $this->updateStock($pids,$qtys,$_REQUEST);
+if($row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+
+if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement' and $row['store_id']!=4)  $this->updateStock($pids,$qtys,$_REQUEST);
+if($stock){
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+
+
+
+$awb = $this->getawb($row['increment_id']);
+	//$custom_options = $this->getCustom($row['quote_item_id']);
+//$line = '"'.date('d/m/Y',strtotime($row['created_at'])).'"'."\t".'"'.$row['awe'].'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$row['name'].'"'."\t".'"'.$row['firstname'].' '.$row['lastname'].'"'."\t".'"'.$row['street'].'"'."\t"."\t".'"'.$city.'"'."\t".'"'.$row['region'].'"'."\t".'"'.$row['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$row['grand_total'].'"'."\t".'"'.$row['qty_ordered'].'"'."\t".'"'.$row['name'].'"';
+//$line = '""'."\t".'"'.$row['awe'].'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$row['name'].'"'."\t".'"'.$row['firstname'].' '.$row['lastname'].'"'."\t".'"'.$row['street'].'"'."\t"."\t".'"'.$city.'"'."\t".'"'.$row['region'].'"'."\t".'"'.$row['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.($row['price']+$row['tax_amount']+$row['shipping_charge']).'"'."\t".'"'.$row['qty_ordered'].'"'."\t".'"'.$row['name'].'"';
+
+
+
+$line = '"'.date('d/m/Y').'"'."\t".'"'.$awb.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$items.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t"."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$qty.'"'."\t".'"'.$items.'"'."\t".'"'.$weights.'"';
+    $data .= trim( $line ) . "\n";
+}
+
+}
+//die();
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+
+
+
+die();
+
+}	
+
+
+
+
+if($_REQUEST['cs']=='IP'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+//$sql = "Select sfog.increment_id,sfog.created_at,sfog.awe,sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfog.customer_telephone,sfoi.name,sfoi.qty_ordered, sfog.grand_total, sfoi.price,sfoi.tax_amount,sfoi.shipping_charge  from ".$pre."sales_flat_order_item as sfoi left join ".$pre."sales_flat_order as sfo on sfoi.order_id=sfo.entity_id left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id  left join ".$pre."sales_flat_quote_address as sfqa on sfo.quote_id = sfqa.quote_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id=".$sid." and sfog.status='readytoship' ".$cond." group by sfo.increment_id,sfoi.name order by sfo.created_at desc";
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.dim_weight,sfog.order_mode, sfog.grand_total,sfog.shipping_charge  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.dim_weight,sfog.grand_total,sfog.shipping_charge  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	//$header = "Order Id\t Pickup Date\t Product Name\t Weight\t Name\tMobile\t Tel Number\tQty\t Address\t State\t City\t Pin\t Any Landmark\t Amount\r\n";
+$i=1;	
+//$header = "Sl. No.\t Name\t Address1\tAddress2\t Email\t City\tPincode\t Barcode No\tArticle Type\tTariffCategory\tWeight\tCOD Value\tRefId\r\n";
+$header = "Sl. No.\t Name\t Address1\tAddress2\t Email\t Telephone\t City\tPincode\t Barcode No\tArticle Type\tTariffCategory\tWeight\tCOD Value\tRefId\r\n";		
+while( $row = mysql_fetch_array( $objRs ) )
+{
+//if($row['city']=='Others') $city = $row['city_other'];
+//else $city = $row['city'];
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights .= $rowItem['weight']." & ";
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);
+	//$custom_options = $this->getCustom($row['quote_item_id']);
+//$line = '"'.$row['increment_id'].'"'."\t".'"'.date('d/m/Y',strtotime($row['created_at'])).'"'."\t".'"'.$row['name'].'"'."\t".'"'.$row['firstname'].' '.$row['lastname'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$row['qty_ordered'].'"'."\t".'"'.$row['street'].'"'."\t".'"'.$row['region'].'"'."\t".'"'.$city.'"'."\t".'"'.$row['postcode'].'"'."\t"."\t".'"'.$row['grand_total'].'"';
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+
+$line = '"'.$i.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace(",","",$rowAdd['street']).'"'."\t".''."\t".'"'.$rowAdd['email'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.$awb.'"'."\t".''."\t".''."\t".'"'.$row['dim_weight'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$row['increment_id'].'"';
+    $data .= trim( $line ) . "\n";
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+$i++;
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0)".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0) and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	$header = "Sl. No.\t Name\t Address1\tAddress2\t Email\t Telephone\t City\tPincode\t Barcode No\tArticle Type\tTariffCategory\tWeight\tCOD Value\tRefId\r\n";	
+while( $row = mysql_fetch_array( $objRs ) )
+{
+	
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfqa.mobileno from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfqa.mobileno from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	//$weights .= $rowItem['weight']." & ";
+	$qty += $rowItem['qty_ordered'];
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+//die($pids." ".$qtys." ".$row['pickup']."<br>");
+
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement' and $row['store_id']!=4)  $this->updateStock($pids,$qtys,$_REQUEST);
+if($row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+
+if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement' and $row['store_id']!=4)  $this->updateStock($pids,$qtys,$_REQUEST);
+if($stock){
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+$awb = $this->getawb($row['increment_id']);
+$line = '"'.$i.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace(",","",$rowAdd['street']).'"'."\t".''."\t".'"'.$rowAdd['email'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.$awb.'"'."\t".''."\t".''."\t".'"'.$row['dim_weight'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$row['increment_id'].'"';
+    $data .= trim( $line ) . "\n";
+}
+
+}
+//die();
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+
+
+
+die();
+
+}	
+
+
+
+
+
+
+
+
+
+if($_REQUEST['cs']=='BB' || $_REQUEST['cs']=='FE'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+//$sql = "Select sfog.increment_id,sfog.created_at,sfog.awe,sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfog.customer_telephone,sfoi.name,sfoi.qty_ordered, sfog.grand_total, sfoi.price,sfoi.tax_amount,sfoi.shipping_charge  from ".$pre."sales_flat_order_item as sfoi left join ".$pre."sales_flat_order as sfo on sfoi.order_id=sfo.entity_id left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id  left join ".$pre."sales_flat_quote_address as sfqa on sfo.quote_id = sfqa.quote_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id=".$sid." and sfog.status='readytoship' ".$cond." group by sfo.increment_id,sfoi.name order by sfo.created_at desc";
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.dim_weight,sfog.order_mode, sfog.grand_total,sfog.shipping_charge  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.dim_weight,sfog.grand_total,sfog.shipping_charge  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	//$header = "Order Id\t Pickup Date\t Product Name\t Weight\t Name\tMobile\t Tel Number\tQty\t Address\t State\t City\t Pin\t Any Landmark\t Amount\r\n";	
+$header = "Order Id\t Product Name\t Name\tCity\t Mode\t Amount\tQty\t Weight\tAWB No\r\n";		
+while( $row = mysql_fetch_array( $objRs ) )
+{
+//if($row['city']=='Others') $city = $row['city_other'];
+//else $city = $row['city'];
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights .= $rowItem['weight']." & ";
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+if($_REQUEST['cs']=='FE'){
+$awb = $this->getawbFE($row['increment_id']);
+}
+else{
+$awb = $this->getawb($row['increment_id']);
+}
+	//$custom_options = $this->getCustom($row['quote_item_id']);
+//$line = '"'.$row['increment_id'].'"'."\t".'"'.date('d/m/Y',strtotime($row['created_at'])).'"'."\t".'"'.$row['name'].'"'."\t".'"'.$row['firstname'].' '.$row['lastname'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$row['qty_ordered'].'"'."\t".'"'.$row['street'].'"'."\t".'"'.$row['region'].'"'."\t".'"'.$city.'"'."\t".'"'.$row['postcode'].'"'."\t"."\t".'"'.$row['grand_total'].'"';
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+
+$line = '"'.$row['increment_id'].'"'."\t".'"'.$items.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$qty.'"'."\t".'"'.$row['dim_weight'].'"'."\t".'"'.$awb.'"';
+    $data .= trim( $line ) . "\n";
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+//$sql = "Select sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfog.customer_telephone,sfoi.name,sfoi.qty_ordered, sfog.grand_total, sfoi.price,sfoi.tax_amount,sfoi.shipping_charge  from ".$pre."sales_flat_order_item as sfoi left join ".$pre."sales_flat_order as sfo on sfoi.order_id=sfo.entity_id left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id  left join ".$pre."sales_flat_quote_address as sfqa on sfo.quote_id = sfqa.quote_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id=".$sid." and sfog.status='readytoship' ".$cond." group by sfo.increment_id,sfoi.name order by sfo.created_at desc";
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0)".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0) and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	$header = "SubOrder No\tMerchant\tShipping Name\tShipping Add1\tShipping Add2\tShipping City\tShipping State\tShipping Zip\tShipping TeleNo\tShipping MobileNo\tShipping TeleNo2\tTotal Amt\tMode\tCourier Name\tCollectable amount\tWeight(KG)\tChargeable Weight\tCourier Code\tProduct Code\tItem Name\tAWB No\tPickup Location\tCourier Account Code\tItem Count\r\n";	
+
+
+
+
+
+
+
+	
+while( $row = mysql_fetch_array( $objRs ) )
+{
+	
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode, sfqa.mobileno from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode, sfqa.mobileno from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	//$weights .= $rowItem['weight']." & ";
+	$qty += $rowItem['qty_ordered'];
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+//die($pids." ".$qtys." ".$row['pickup']."<br>");
+
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement' and $row['store_id']!=4)  $this->updateStock($pids,$qtys,$_REQUEST);
+if($row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+
+if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement' and $row['store_id']!=4)  $this->updateStock($pids,$qtys,$_REQUEST);
+if($stock){
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+if($_REQUEST['cs']=='FE'){
+$awb = $this->getawbFE($row['increment_id']);
+}
+else{
+$awb = $this->getawb($row['increment_id']);
+}
+//$awb = $this->getawb($row['increment_id']);
+$line = '"'.$row['increment_id'].'"'."\t".'"MMI Online"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t"."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t"."\t".'"'.($row['grand_total']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$_REQUEST['cs'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$weights.'"'."\t".'"'.$weights.'"'."\t"."\t"."\t".'"'.$items.'"'."\t".'"'.$awb.'"'."\t".'"Okhla"'."\t".'"'.$qty.'"';
+    $data .= trim( $line ) . "\n";
+}
+
+}
+//die();
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+if($_REQUEST['cs']=='BD'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+
+
+$header = "Airwaybill No\t Refrence No\t Attention\t City-State\t Contents\t Weight(kg.)\t Product Type\t Barcode Airbill No\r\n";	
+while( $row = mysql_fetch_array( $objRs ) )
+{
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);	
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+$line = '"'.$awb.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'-'.$rowAdd['region'].'"'."\t".'"'.$items.'"'."\t".'"'.$row['dim_weight'].'"'."\t".'"'.$_REQUEST['order_mode'].'"'."\t".'"*'.$awb.'*"';
+    $data .= trim( $line ) . "\n";
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0) ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0) and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+	$header = "AWB No\tType\tReference Number\t Sender / Store Name\tattention\tAddress1\tAddress2\tAddress3\tPincode\tTel Number\tMobile Number\tProd/SKU Code\t Contents\t Weight\t Declared Value\t Collectable Value\t Vendor Code\t Shipper Name\t Return Address1\t Return Address2\t Return Address3\t Return Pin\t Length (Cms)\t Bredth (Cms)\t Height (Cms)\t Pieces\t Area_customer_code\t Handover Date ( DD/MM/YYYY )\t Handover Time ( 24 hrs format )\r\n";		
+while( $row = mysql_fetch_array( $objRs ) )
+{
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode, sfqa.mobileno from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode, sfqa.mobileno from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$skus='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno,sku from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+	while( $rowItem = mysql_fetch_array( $objRsItem ) )
+	{
+		$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+		$skus .= $rowItem['sku']." & ";
+		//$weights += $rowItem['weight'];
+		$qty += $rowItem['qty_ordered'];
+
+	//if($rowItem['grno']=='') $this->updateStock($rowItem,$_REQUEST);
+	//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement')  $this->updateStock($rowItem,$_REQUEST);
+	if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+	$pids .= $rowItem['product_id'].",";
+	$qtys .= $rowItem['qty_ordered'].",";
+	}
+	}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+
+if($row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+if($stock){
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+$skus = rtrim($skus,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+$awb = $this->getawb($row['increment_id']);
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+if($row['dim_l']=="") $row['dim_l']='-';
+else $row['dim_l'] = trim(str_replace('cm','',$row['dim_l']));
+if($row['dim_b']=="") $row['dim_b']='-';
+else $row['dim_b'] = trim(str_replace('cm','',$row['dim_b']));
+if($row['dim_h']=="") $row['dim_h']='-'; 
+else $row['dim_h'] = trim(str_replace('cm','',$row['dim_h']));
+if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+if($row['order_mode']=='NONCOD') $collect='0';
+else $collect = $row['grand_total'];
+
+if($row['order_mode']=='COD' || $row['order_mode']=='COD-OL'){ $acc = 'DEL262813'; $row['order_mode'] = 'COD';}
+if($row['order_mode']=='NONCOD') $acc = 'DEL262802';
+$dt = date('d/m/Y');
+$tm = date('H:i');
+
+//$this->updateCourierAmount($rowAdd['postcode'],$weights,$row['order_mode'],'BD',$row['increment_id'],$awb,$row['grand_total']);
+
+
+	
+$line = '"'.$awb.'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$row['increment_id'].'"'."\t".'"MMI Online"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t".'"'.$skus.'"'."\t".'"'.$items.'"'."\t".'"'.($weights).'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.($collect).'"'."\t".'"abc123"'."\t".'"MMI Online"'."\t".'"11, Okhla Phase 3"'."\t".'"Delhi"'."\t".'"New Delhi"'."\t".'"110020"'."\t".'"'.$row['dim_l'].'"'."\t".'"'.$row['dim_b'].'"'."\t".'"'.$row['dim_h'].'"'."\t".'"'.$qty.'"'."\t".'"'.$acc.'"'."\t".'"'.$dt.'"'."\t".'"'.$tm.'"';
+    $data .= trim( $line ) . "\n";
+
+}
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+if($_REQUEST['cs']=='VD' || $_REQUEST['cs']=='RE' || $_REQUEST['cs']=='WL'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+
+
+$header = "Sr.No\t Pickup Date\t TrackingNo\t CustName\t City-State\t DeliveryType\t Contents\t Refrence No\t Qty\r\n";	
+$i=1;
+while( $row = mysql_fetch_array( $objRs ) )
+{
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);	
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+$line = '"'.$i.'"'."\t".'"'.date('d/m/Y').'"'."\t".'"*'.$awb.'*"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'-'.$rowAdd['region'].'"'."\t".'"'.$_REQUEST['order_mode'].'"'."\t".'"'.$items.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$qty.'"';
+    $data .= trim( $line ) . "\n";
+$i++;
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0) and sfog.readytopickup='1'  ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+$header = "TrackingNo\t CustName\t CustAddress\tCustContactNo\tPincode\tCity\tState\tDeliveryType\tCODAmt\t Contents\t Weight\t ReferenceNo\t QTY\r\n";
+	
+while( $row = mysql_fetch_array( $objRs ) )
+{
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+
+
+$items='';
+$skus='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select product_id,item_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno,sku from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+$skus .= $rowItem['sku']." & ";
+	//$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+
+//if($rowItem['grno']=='') $this->updateStock($rowItem,$_REQUEST);
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement')  $this->updateStock($rowItem,$_REQUEST);
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+
+if(($row['pickup']=='0' or $row['pickup']=='') and $row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+if($stock){
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+$skus = rtrim($skus,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+$awb = $this->getawb($row['increment_id']);
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+if($row['dim_l']=="") $row['dim_l']='-';
+if($row['dim_b']=="") $row['dim_b']='-';
+if($row['dim_h']=="") $row['dim_h']='-'; 
+if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+if($row['order_mode']=='Prepaid') $collect='0';
+else $collect = $row['grand_total'];
+	
+$line = '"'.$awb.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$items.'"'."\t".'"'.($weights).'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$qty.'"';
+    $data .= trim( $line ) . "\n";
+}
+
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+
+
+
+
+
+
+
+
+
+if($_REQUEST['cs']=='EE'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+
+
+$header = "Order Id\t Product Name\t Name\tCity\t Mode\t Amount\tQty\t Weight\tAWB No\tAWB Barcode\r\n";
+$i=1;
+while( $row = mysql_fetch_array( $objRs ) )
+{
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);	
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+
+$line = '"'.$row['increment_id'].'"'."\t".'"'.$items.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'"'."\t".'"'.$row
+['order_mode'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$qty.'"'."\t".'"'.$row['dim_weight'].'"'."\t".'"'.$awb.'"'."\t".'"*'.$awb.'*"';
+
+//$line = '"'.$i.'"'."\t".'"'.date('d/m/Y').'"'."\t".'"*'.$awb.'*"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'-'.$rowAdd['region'].'"'."\t".'"'.$_REQUEST['order_mode'].'"'."\t".'"'.$items.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$qty.'"';
+    $data .= trim( $line ) . "\n";
+$i++;
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and (sfog.pickup is null or sfog.pickup=0)  and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+//$header = "TrackingNo\t CustName\t CustAddress\tCustContactNo\tPincode\tCity\tState\tDeliveryType\tCODAmt\t Contents\t Weight\t ReferenceNo\t QTY\r\n";
+$header = "Air Waybill number\tOrder Number\tOrder Mode\tProduct\tShipper\tConsignee\tConsignee Address1\tConsignee Address2\tConsignee Address3\tDestination City\tState\tPincode\tMobile\tTelephone\tItem Description\tPieces\tCollectable Value\tDeclared value\tActual Weight\tVolumetric Weight\tLength(cms)\tBreadth(cms)\tHeight(cms)";	
+while( $row = mysql_fetch_array( $objRs ) )
+{
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode, sfqa.mobileno from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode, sfqa.mobileno from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+
+
+
+$items='';
+$skus='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select product_id,item_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno,sku from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+$skus .= $rowItem['sku']." & ";
+	//$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+
+//if($rowItem['grno']=='') $this->updateStock($rowItem,$_REQUEST);
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement')  $this->updateStock($rowItem,$_REQUEST);
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+
+if(($row['pickup']=='0' or $row['pickup']=='') and $row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+//$stock=1;
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+if($stock){
+//echo("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'<br>");
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+$skus = rtrim($skus,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+$awb = $this->getawb($row['increment_id']);
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+if($row['dim_l']=="") $row['dim_l']='-';
+if($row['dim_b']=="") $row['dim_b']='-';
+if($row['dim_h']=="") $row['dim_h']='-'; 
+if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+if($row['order_mode']=='NONCOD') $collect='0';
+else $collect = $row['grand_total'];
+
+//$this->updateCourierAmount($rowAdd['postcode'],$weights,$row['order_mode'],'EE',$row['increment_id'],$awb,$row['grand_total']);
+
+$line = '"'.$awb.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$items.'"'."\t".'"MMI Online"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t".'""'."\t".'""'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$items.'"'."\t".'"'.$qty.'"'."\t".'"'.($collect).'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.($weights).'"'."\t".'"'.($weights).'"'."\t".'"'.$row['dim_l'].'"'."\t".'"'.$row['dim_b'].'"'."\t".'"'.$row['dim_h'].'"';
+    $data .= trim( $line ) . "\n";
+}
+
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+
+
+
+
+
+
+
+
+if($_REQUEST['cs']=='AR'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+
+
+$header = "Sr.No\t Order Num\t AWB Details\t Product Name\t Quantity\t Shipping Name\t Shipping City\t price\t payment mode\r\n";	
+								
+
+
+$i=1;
+while( $row = mysql_fetch_array( $objRs ) )
+{
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$qty='';
+$weights='';
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);	
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+$line = '"'.$i.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"*'.$awb.'*"'."\t".'"'.$items.'"'."\t".'"'.$qty.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'-'.$rowAdd['region'].'"'."\t".'"'.$row['grand_total'].'"'."\t".'"'.$_REQUEST['order_mode'].'"';
+    $data .= trim( $line ) . "\n";
+$i++;
+
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+$header = "Order Num\t Seller Name\t Product Name\t wt\t Quantity\t Courier Name\t AWB Details\t Shipping Name\t Shipping Address\t Shipping City\t Shipping State\t Shipping Zip Code\t Shipping Mobile Number\t price\t payment mode\t Shipping Country\r\n";
+
+
+
+
+while( $row = mysql_fetch_array( $objRs ) )
+{
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$skus='';
+$weights='';
+$qty='';
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno,sku from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+$skus .= $rowItem['sku']." & ";
+	//$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+
+//if($rowItem['grno']=='') $this->updateStock($rowItem,$_REQUEST);
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement')  $this->updateStock($rowItem,$_REQUEST);
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+
+if(($row['pickup']=='0' or $row['pickup']=='') and $row['store_id']!=4 and $pids!='' and $qtys!=''){
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+$items = rtrim($items,' & ');
+$skus = rtrim($skus,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+$awb = $this->getawb($row['increment_id']);
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+if($row['dim_l']=="") $row['dim_l']='-';
+if($row['dim_b']=="") $row['dim_b']='-';
+if($row['dim_h']=="") $row['dim_h']='-'; 
+if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+if($row['order_mode']=='Prepaid') $collect='0';
+else $collect = $row['grand_total'];
+	
+$line = '"'.$row['increment_id'].'"'."\t".'"MMI"'."\t".'"'.$items.'"'."\t".'"'.($weights).'"'."\t".'"'.($qty).'"'."\t".'"Aramex"'."\t".'"'.$awb.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"India"';
+    $data .= trim( $line ) . "\n";
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+
+
+
+
+if($_REQUEST['cs']=='ED'){
+if($_REQUEST['reporttype']=='Mainfest'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+if($_POST['sort_zip_code']<>"")
+$cond .= " and sfqa.postcode like '%".$_POST['sort_zip_code']."%'";
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond." order by sfo.created_at desc";
+
+
+
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+
+
+$header = "Sr.No\t Pickup Date\t Awb\t Shipper Reference\t Consignee Name\t Consignee City\t Pincode\t Description\t COD Amount\t Item Count\r\n";
+
+$i=1;
+while( $row = mysql_fetch_array( $objRs ) )
+{
+
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$qty='';
+$weights='';
+
+$sqlItem = "Select product_id,name,qty_ordered,weight from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+	$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+}
+$items = rtrim($items,' & ');
+$weights = rtrim($weights,' & ');
+$awb = $this->getawb($row['increment_id']);	
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+$line = '"'.$i.'"'."\t".'"'.date('d/m/Y').'"'."\t".'"*'.$awb.'*"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.$city.'-'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.$items.'"'."\t".'"'.$row['grand_total'].'"'."\t".'"'.$qty.'"';
+
+
+
+    $data .= trim( $line ) . "\n";
+$i++;
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}			
+if($_REQUEST['reporttype']=='Pickup'){
+	if($_REQUEST['roid']<>"")
+$cond .= " and sfog.roid like '%".$_REQUEST['roid']."%'";
+
+
+
+if($_REQUEST['order_mode']<>'' and $_REQUEST['order_mode']<>'Replacement')
+$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$_POST['order_mode']."'";
+if($_REQUEST['order_mode']=='Replacement')
+$cond .= " and (sfog.status='shipped' || sfog.status='complete') and sfog.status_reason = 'Request for Replacement'";
+
+
+if($_REQUEST['order_mode']=='Replacement')
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.status_reason,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id left join tblreplacement as rep on sfog.increment_id=rep.orderid where rep.courier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.") ".$cond."  order by sfo.created_at desc";
+else
+$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_l,sfog.dim_b,sfog.dim_h,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier like '%".$_REQUEST['cs']."%' and sfo.store_id in (".$sid.")  and (sfog.pickup is null or sfog.pickup=0)  and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+
+
+
+//die($sql);
+$objRs = $this->objDbCon->dbQuery($sql);
+	
+$header = "Client id\t TrackingNo\t Order Mode\t Shipper Reference\t Consignee Name\t Consignee Address1\t Consignee Address2\t Consignee Address3\t Landmark\t Consignee City\tState \tPincode\tCountry \t Description \t Weight(in grams)\t Length\t Breadth\t Height(in cms)\t  Mobile\t  Telephone\t Invoice Amount\t COD Amount\t Item Count\r\n";
+
+while( $row = mysql_fetch_array( $objRs ) )
+{
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+else $city = $rowAdd['city'];
+$items='';
+$skus='';
+$weights='';
+$qty='';
+$pids='';
+$qtys='';
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno,sku from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+//die($sqlItem);
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+while( $rowItem = mysql_fetch_array( $objRsItem ) )
+{
+	$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+$skus .= $rowItem['sku']." & ";
+	//$weights += $rowItem['weight'];
+	$qty += $rowItem['qty_ordered'];
+
+//if($rowItem['grno']=='') $this->updateStock($rowItem,$_REQUEST);
+//if($_REQUEST['order_mode']=='Replacement' and $row['status_reason']=='Stock In for Replacement')  $this->updateStock($rowItem,$_REQUEST);
+if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+$pids .= $rowItem['product_id'].",";
+$qtys .= $rowItem['qty_ordered'].",";
+}
+}
+$pids = rtrim($pids,",");
+$qtys = rtrim($qtys,",");
+
+if(($row['pickup']=='0' or $row['pickup']=='') and $row['store_id']!=4 and $pids!='' and $qtys!='')
+{
+
+$stock = $this->updateStock($row,$pids,$qtys,$_REQUEST);
+}
+elseif($row['store_id']==4)
+{
+$stock=1;
+}
+if($stock){
+$this->objDbCon->updateQuery("update ".$pre."sales_flat_order_grid set pickup=1 where increment_id='".$row['increment_id']."'");
+$items = rtrim($items,' & ');
+$skus = rtrim($skus,' & ');
+//$weights = rtrim($weights,' & ');
+$weights = $row['dim_weight'];
+$awb = $this->getawb($row['increment_id']);
+if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+if($row['dim_l']=="") $row['dim_l']='-';
+if($row['dim_b']=="") $row['dim_b']='-';
+if($row['dim_h']=="") $row['dim_h']='-'; 
+if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+if($row['order_mode']=='Prepaid') $collect='0';
+else $collect = $row['grand_total'];
+	
+$line = '"50022"'."\t".'"'.$awb.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t"."\t"."\t"."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"India"'."\t".'"'.$items.'"'."\t".'"'.$weights.'"'."\t".'"'.$row['dim_l'].'"'."\t".'"'.$row['dim_b'].'"'."\t".'"'.$row['dim_h'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$row['grand_total'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$qty.'"';
+    $data .= trim( $line ) . "\n";
+}
+}
+$data = str_replace( "\r" , "" , $data );
+if ( $data == "" )
+{
+    $data = "\n(0) Records Found!\n";                        
+}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+}
+
+
+
+
+function getOrderDetail($cs)
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+	global $strUploadAbsPath,$pre,$sid;
+	if($_SESSION['portal']<>"" and $_SESSION['portal']<>"0") $sid = $this->objFunctions->getStoreId($_SESSION['portal']);
+	if($sid==5) $sid=4;
+	$cond .= " and sfog.status='readytoship' and sfog.order_mode = '".$cs['order_mode']."'";
+	$sql = "Select sfog.entity_id,sfo.quote_id,sfog.increment_id,sfog.created_at,sfog.awe,sfog.order_mode,sfog.customer_telephone, sfog.grand_total,sfog.shipping_charge,sfog.dim_weight,sfog.pickup,sfo.store_id  from ".$pre."sales_flat_order as sfo left join ".$pre."sales_flat_order_grid as sfog  on sfo.increment_id=sfog.increment_id where sfog.corrier='".$cs['cs']."' and sfo.store_id in (".$sid.") and sfog.pickup='1' and sfog.readytopickup='1' ".$cond." order by sfo.created_at desc";
+	$objRs = $this->objDbCon->dbQuery($sql);
+return $objRs;
+}
+
+function getAddressDetail($row)
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+	global $strUploadAbsPath,$pre,$sid;
+	$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfqa.mobileno from ".$pre."sales_flat_quote_address as sfqa where sfqa.quote_id='".$row['quote_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+if($rowAdd['firstname']==''){
+$sqlAddress = "Select sfqa.firstname,sfqa.lastname,sfqa.street,sfqa.city,sfqa.city_other,sfqa.region, sfqa.postcode,sfqa.mobileno from ".$pre."sales_flat_order_address as sfqa where sfqa.parent_id='".$row['entity_id']."' and sfqa.address_type='shipping'";
+$objRsAdd = $this->objDbCon->dbQuery($sqlAddress);
+$rowAdd = mysql_fetch_array( $objRsAdd );
+}
+return $rowAdd;
+}
+function getItemDetail($row)
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+	global $strUploadAbsPath,$pre,$sid;
+$sqlItem = "Select item_id,product_id,name,qty_ordered,weight,product_id,order_id,quote_item_id,grno from ".$pre."sales_flat_order_item  where order_id='".$row['entity_id']."'";
+$objRsItem = $this->objDbCon->dbQuery($sqlItem);
+return $objRsItem;
+}
+
+function downloadGenReport()
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre,$sid;
+if($_SESSION['portal']<>"" and $_SESSION['portal']<>"0") $sid = $this->objFunctions->getStoreId($_SESSION['portal']);
+if($sid==5) $sid=4;
+	if($_REQUEST['cs']=='XB' || $_REQUEST['cs']=='FF' || $_REQUEST['cs']=='OT' || $_REQUEST['cs']=='TO'){
+			
+if($_REQUEST['reporttype']=='Pickup'){
+
+$objRs = $this->getOrderDetail($_REQUEST);
+	
+	$header = "Booking Date\tAWB No\tOrder Id\t Merchant\tShipping Name\tShipping Add1\tShipping Add2\tShipping City\tShipping State\tShipping Zip\t Shipping TelNo\tShipping MobileNo\tMode\t Collectable Amount\t Qty\t Contents\t Weight(KG)\r\n";		
+	while( $row = mysql_fetch_array( $objRs ) )
+	{
+	
+		$rowAdd = $this->getAddressDetail($row);
+		if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+		else $city = $rowAdd['city'];
+
+
+		$items='';
+		$weights='';
+		$qty='';
+		$pids='';
+		$qtys='';
+		$objRsItem = $this->getItemDetail($row);
+		while( $rowItem = mysql_fetch_array( $objRsItem ) )
+		{
+			$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+			//$weights .= $rowItem['weight']." & ";
+			$qty += $rowItem['qty_ordered'];
+			if($rowItem['grno']=='' or $rowItem['grno']==NULL)
+			{
+				$pids .= $rowItem['product_id'].",";
+				$qtys .= $rowItem['qty_ordered'].",";
+			}
+		}
+		$pids = rtrim($pids,",");
+		$qtys = rtrim($qtys,",");
+
+
+		$items = rtrim($items,' & ');
+		$weights = $row['dim_weight'];
+		$awb = $this->getawb($row['increment_id']);
+	
+
+		$line = '"'.date('d/m/Y').'"'."\t".'"'.$awb.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$items.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t"."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$qty.'"'."\t".'"'.$items.'"'."\t".'"'.$weights.'"';
+		    $data .= trim( $line ) . "\n";
+
+
+	}
+	//die();
+	$data = str_replace( "\r" , "" , $data );
+	if ( $data == "" )
+	{
+	    $data = "\n(0) Records Found!\n";                        
+	}
+}		
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+die();
+}	
+
+
+
+
+
+if($_REQUEST['cs']=='BB' || $_REQUEST['cs']=='FE'){
+			
+	if($_REQUEST['reporttype']=='Pickup')
+	{
+	
+	$objRs = $this->getOrderDetail($_REQUEST);
+	
+	$header = "SubOrder No\tMerchant\tShipping Name\tShipping Add1\tShipping Add2\tShipping City\tShipping State\tShipping Zip\tShipping TeleNo\tShipping MobileNo\tShipping TeleNo2\tTotal Amt\tMode\tCourier Name\tCollectable amount\tWeight(KG)\tChargeable Weight\tCourier Code\tProduct Code\tItem Name\tAWB No\tPickup Location\tCourier Account Code\tItem Count\r\n";	
+
+	
+	while( $row = mysql_fetch_array( $objRs ) )
+	{
+		$rowAdd = $this->getAddressDetail($row);
+		if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+		else $city = $rowAdd['city'];
+		$items='';
+		$weights='';
+		$qty='';
+		$pids='';
+		$qtys='';
+		$objRsItem = $this->getItemDetail($row);
+		while( $rowItem = mysql_fetch_array( $objRsItem ) )
+		{
+			$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+			//$weights .= $rowItem['weight']." & ";
+			$qty += $rowItem['qty_ordered'];
+			if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+				$pids .= $rowItem['product_id'].",";
+				$qtys .= $rowItem['qty_ordered'].",";
+			}
+		}
+		$pids = rtrim($pids,",");
+		$qtys = rtrim($qtys,",");
+		//die($pids." ".$qtys." ".$row['pickup']."<br>");
+
+		$items = rtrim($items,' & ');
+		//$weights = rtrim($weights,' & ');
+		$weights = $row['dim_weight'];
+
+		if($_REQUEST['cs']=='FE'){
+		$awb = $this->getawbFE($row['increment_id']);
+		}
+		else{
+		$awb = $this->getawb($row['increment_id']);
+		}
+		$line = '"'.$row['increment_id'].'"'."\t".'"MMI Online"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t"."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t"."\t".'"'.($row['grand_total']).'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$_REQUEST['cs'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$weights.'"'."\t".'"'.$weights.'"'."\t"."\t"."\t".'"'.$items.'"'."\t".'"'.$awb.'"'."\t".'"Okhla"'."\t".'"'.$qty.'"';
+		    $data .= trim( $line ) . "\n";
+
+
+	}
+	$data = str_replace( "\r" , "" , $data );
+	if ( $data == "" )
+	{
+	    $data = "\n(0) Records Found!\n";                        
+	}
+}		
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+die();
+}
+if($_REQUEST['cs']=='BD'){
+		
+if($_REQUEST['reporttype']=='Pickup'){
+	$objRs = $this->getOrderDetail($_REQUEST);
+	
+	$header = "AWB No\tType\tReference Number\t Sender / Store Name\tattention\tAddress1\tAddress2\tAddress3\tPincode\tTel Number\tMobile Number\tProd/SKU Code\t Contents\t Weight\t Declared Value\t Collectable Value\t Vendor Code\t Shipper Name\t Return Address1\t Return Address2\t Return Address3\t Return Pin\t Length (Cms)\t Bredth (Cms)\t Height (Cms)\t Pieces\t Area_customer_code\t Handover Date ( DD/MM/YYYY )\t Handover Time ( 24 hrs format )\r\n";		
+	while( $row = mysql_fetch_array( $objRs ) )
+	{
+		$rowAdd = $this->getAddressDetail($row);
+		if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+		else $city = $rowAdd['city'];
+		$items='';
+		$skus='';
+		$weights='';
+		$qty='';
+		$pids='';
+		$qtys='';
+		$objRsItem = $this->getItemDetail($row);
+		while( $rowItem = mysql_fetch_array( $objRsItem ) )
+		{
+			$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+			$skus .= $rowItem['sku']." & ";
+			$qty += $rowItem['qty_ordered'];
+			if($rowItem['grno']=='' or $rowItem['grno']==NULL)
+			{
+				$pids .= $rowItem['product_id'].",";
+				$qtys .= $rowItem['qty_ordered'].",";
+			}
+		}
+		$pids = rtrim($pids,",");
+		$qtys = rtrim($qtys,",");
+		$items = rtrim($items,' & ');
+		$skus = rtrim($skus,' & ');
+		$weights = $row['dim_weight'];
+		$awb = $this->getawb($row['increment_id']);
+		if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+		if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+		if($row['dim_l']=="") $row['dim_l']='-';
+		else $row['dim_l'] = trim(str_replace('cm','',$row['dim_l']));
+		if($row['dim_b']=="") $row['dim_b']='-';
+		else $row['dim_b'] = trim(str_replace('cm','',$row['dim_b']));
+		if($row['dim_h']=="") $row['dim_h']='-'; 
+		else $row['dim_h'] = trim(str_replace('cm','',$row['dim_h']));
+		if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+		if($row['order_mode']=='NONCOD') $collect='0';
+		else $collect = $row['grand_total'];
+
+		if($row['order_mode']=='COD' || $row['order_mode']=='COD-OL'){ $acc = 'DEL262813'; $row['order_mode'] = 'COD';}
+		if($row['order_mode']=='NONCOD') $acc = 'DEL262802';
+		$dt = date('d/m/Y');
+		$tm = date('H:i');
+
+		$line = '"'.$awb.'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$row['increment_id'].'"'."\t".'"MMI Online"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t".'"'.$skus.'"'."\t".'"'.$items.'"'."\t".'"'.($weights).'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.($collect).'"'."\t".'"abc123"'."\t".'"MMI Online"'."\t".'"11, Okhla Phase 3"'."\t".'"Delhi"'."\t".'"New Delhi"'."\t".'"110020"'."\t".'"'.$row['dim_l'].'"'."\t".'"'.$row['dim_b'].'"'."\t".'"'.$row['dim_h'].'"'."\t".'"'.$qty.'"'."\t".'"'.$acc.'"'."\t".'"'.$dt.'"'."\t".'"'.$tm.'"';
+		$data .= trim( $line ) . "\n";
+
+
+	}
+	$data = str_replace( "\r" , "" , $data );
+	if ( $data == "" )
+	{
+	    $data = "\n(0) Records Found!\n";                        
+	}
+}		
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+
+
+
+
+if($_REQUEST['cs']=='IP'){
+		
+	if($_REQUEST['reporttype']=='Pickup')
+	{
+		$objRs = $this->getOrderDetail($_REQUEST);
+	
+		$header = "Sl. No.\t Name\t Address1\tAddress2\t Email\t City\tPincode\t Barcode No\tArticle Type\tTariffCategory\tWeight\tCOD Value\tRefId\r\n";	
+		while( $row = mysql_fetch_array( $objRs ) )
+		{
+			$rowAdd = $this->getAddressDetail($row);
+			if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+			else $city = $rowAdd['city'];
+			$items='';
+			$weights='';
+			$qty='';
+			$pids='';
+			$qtys='';
+			$objRsItem = $this->getItemDetail($row);
+			while( $rowItem = mysql_fetch_array( $objRsItem ) )
+			{
+				$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+				//$weights .= $rowItem['weight']." & ";
+				$qty += $rowItem['qty_ordered'];
+				if($rowItem['grno']=='' or $rowItem['grno']==NULL)
+				{
+				$pids .= $rowItem['product_id'].",";
+				$qtys .= $rowItem['qty_ordered'].",";
+				}
+			}
+			$pids = rtrim($pids,",");
+			$qtys = rtrim($qtys,",");
+
+			//if($stock){
+			$items = rtrim($items,' & ');
+			$weights = $row['dim_weight'];
+			if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+			$awb = $this->getawb($row['increment_id']);
+			$line = '"'.$i.'"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace(",","",$rowAdd['street']).'"'."\t".''."\t".'"'.$rowAdd['email'].'"'."\t".'"'.$rowAdd['telephone'].'"'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.$awb.'"'."\t".''."\t".''."\t".'"'.$row['dim_weight'].'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.$row['increment_id'].'"';
+			    $data .= trim( $line ) . "\n";
+			//}
+
+		}
+		$data = str_replace( "\r" , "" , $data );
+		if ( $data == "" )
+		{
+		    $data = "\n(0) Records Found!\n";                        
+		}
+	}		
+	header("Content-type: application/octet-stream");
+	header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+	header("Pragma: no-cache");
+	header("Expires: 0");
+	print "$header\n$data";
+	die();
+
+}	
+
+
+
+
+
+
+if($_REQUEST['cs']=='EE'){
+		
+if($_REQUEST['reporttype']=='Pickup'){
+	$objRs = $this->getOrderDetail($_REQUEST);
+
+	$header = "Air Waybill number\tOrder Number\tOrder Mode\tProduct\tShipper\tConsignee\tConsignee Address1\tConsignee Address2\tConsignee Address3\tDestination City\tState\tPincode\tMobile\tTelephone\tItem Description\tPieces\tCollectable Value\tDeclared value\tActual Weight\tVolumetric Weight\tLength(cms)\tBreadth(cms)\tHeight(cms)";	
+	while( $row = mysql_fetch_array( $objRs ) )
+	{
+		$rowAdd = $this->getAddressDetail($row);
+		if($rowAdd['city']=='Others') $city = $rowAdd['city_other'];
+		else $city = $rowAdd['city'];
+
+		$items='';
+		$skus='';
+		$weights='';
+		$qty='';
+		$pids='';
+		$qtys='';
+		$objRsItem = $this->getItemDetail($row);
+		while( $rowItem = mysql_fetch_array( $objRsItem ) )
+		{
+			$items .= $this->objFunctions->getProductName($rowItem['product_id'])." & ";
+			$skus .= $rowItem['sku']." & ";
+			$qty += $rowItem['qty_ordered'];
+			if($rowItem['grno']=='' or $rowItem['grno']==NULL){
+			$pids .= $rowItem['product_id'].",";
+			$qtys .= $rowItem['qty_ordered'].",";
+			}
+		}
+		$pids = rtrim($pids,",");
+		$qtys = rtrim($qtys,",");
+
+
+		$items = rtrim($items,' & ');
+		$skus = rtrim($skus,' & ');
+		//$weights = rtrim($weights,' & ');
+		$weights = $row['dim_weight'];
+		$awb = $this->getawb($row['increment_id']);
+		if($_REQUEST['order_mode']=='Replacement') $row['order_mode']='Replacement';
+		if($row['order_mode']=='Prepaid') $row['order_mode']='NONCOD';
+		if($row['dim_l']=="") $row['dim_l']='-';
+		if($row['dim_b']=="") $row['dim_b']='-';
+		if($row['dim_h']=="") $row['dim_h']='-'; 
+		if($row['customer_telephone']=='')$row['customer_telephone']='-';
+
+		if($row['order_mode']=='NONCOD') $collect='0';
+		else $collect = $row['grand_total'];
+
+		$line = '"'.$awb.'"'."\t".'"'.$row['increment_id'].'"'."\t".'"'.$row['order_mode'].'"'."\t".'"'.$items.'"'."\t".'"MMI Online"'."\t".'"'.$rowAdd['firstname'].' '.$rowAdd['lastname'].'"'."\t".'"'.str_replace("\t","",$rowAdd['street']).'"'."\t".'""'."\t".'""'."\t".'"'.$city.'"'."\t".'"'.$rowAdd['region'].'"'."\t".'"'.$rowAdd['postcode'].'"'."\t".'"'.str_replace(",",", ",$rowAdd['mobileno']).'"'."\t".'"'.str_replace(",",", ",$row['customer_telephone']).'"'."\t".'"'.$items.'"'."\t".'"'.$qty.'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.($row['grand_total']).'"'."\t".'"'.($weights).'"'."\t".'"'.($weights).'"'."\t".'"'.$row['dim_l'].'"'."\t".'"'.$row['dim_b'].'"'."\t".'"'.$row['dim_h'].'"';
+		    $data .= trim( $line ) . "\n";
+
+
+	}
+	$data = str_replace( "\r" , "" , $data );
+	if ( $data == "" )
+	{
+	    $data = "\n(0) Records Found!\n";                        
+	}
+}		
+//print "$header\n$data";
+
+//die();
+
+
+header("Content-type: application/octet-stream");
+header("Content-Disposition: attachment; filename=customer-".$_REQUEST['cs']."-".$_REQUEST['reporttype'].".xls");
+header("Pragma: no-cache");
+header("Expires: 0");
+print "$header\n$data";
+
+die();
+}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function getawb($orderid)
+{
+global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre;
+if($_REQUEST['order_mode']=='Replacement')
+$sqlsel = "select awb from tblawb where orderid='".$orderid."' and courier like '%".$_REQUEST['cs']."%' and noncod='1' order by id desc limit 1";
+else
+$sqlsel = "select awb from tblawb where orderid='".$orderid."' order by id desc limit 1";
+ $objRs = $this->objDbCon->dbQuery($sqlsel);
+$objRow = $this->objDbCon->fetchRows();
+return $objRow->awb;
+}
+
+function getawbFE($orderid)
+{
+global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath,$pre;
+if($_REQUEST['order_mode']=='Replacement')
+$sqlsel = "select codTrackingNumber as awb from tblawbFE where orderid='".$orderid."' limit 1";
+else
+$sqlsel = "select codTrackingNumber as awb from tblawbFE where orderid='".$orderid."' limit 1";
+ $objRs = $this->objDbCon->dbQuery($sqlsel);
+$objRow = $this->objDbCon->fetchRows();
+return $objRow->awb;
+}
+function getZone($pin,$courier)
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+	global $strUploadAbsPath,$pre;
+
+$sqlsel = "select zone from masterdata where pincode='".$pin."' and corrier='".$courier."'";
+$objRs = $this->objDbCon->dbQuery($sqlsel);
+$objRow = $this->objDbCon->fetchRows();
+return $objRow->zone;
+
+}
+
+function getZoneRate($courier,$zone,$ordermode,$weight,$grandtotal)
+{
+	global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+	global $strUploadAbsPath,$pre;
+
+$sqlsel = "select * from tblcouriercharge where zone='".$zone."' and couriername='".$courier."' and ordermode='".$ordermode."'";
+$objRs = $this->objDbCon->dbQuery($sqlsel);
+$objRow = $this->objDbCon->fetchRows();
+$cc['w'] = $weight;
+$w = ceil($weight/$objRow->weight);
+$cc['amount'] = $objRow->amount*$w;
+$cc['fuelcharge'] = $objRow->fuelcharge*$w;
+$c = $grandtotal*$objRow->pcodcharge/100;
+if($c<$objRow->fcodcharge) $cc['cod']=$objRow->fcodcharge;
+else $cc['cod']=$c;
+
+$cc['total'] = $cc['amount']+$cc['fuelcharge']+$cc['cod'];
+
+
+$cc['tax'] = $cc['total']*$objRow->tax/100;
+
+$cc['total'] = $cc['total']+$cc['tax'];
+
+return $cc;
+
+}
+
+function updateCourierAmount($pin,$weight,$ordermode,$courier,$orderid,$awb,$grandtotal)
+{
+if($ordermode!='COD' && $ordermode!='COD-OL') $ordermode = 'Prepaid';
+else $ordermode='COD';
+
+	$zone = $this->getZone($pin,$courier);
+	if($zone<>""){
+	$cc = $this->getZoneRate($courier,$zone,$ordermode,$weight,$grandtotal);
+	$this->objDbCon->insertQuery("insert into tblcourieramount(courier,orderid,awb,ordermode,weight,amount,fuelcharge,tax,codamount,rtoamount,rtofuel,rtocod,zone,pin,poston) values('".$courier."','".$orderid."','".$awb."','".$ordermode."','".$weight."','".$cc['amount']."','".$cc['fuelcharge']."','".$cc['tax']."','".$cc['cod']."','','','','".$zone."','".$pin."',now())");
+	}
+}
+
+}
+?>

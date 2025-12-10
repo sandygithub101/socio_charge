@@ -1,0 +1,115 @@
+<?
+
+?> 
+ 
+ <div class="sidebar" data-color="purple" data-background-color="white" data-image="../assets/img/sidebar-1.jpg">
+            <!--
+        Tip 1: You can change the color of the sidebar using: data-color="purple | azure | green | orange | danger"
+
+        Tip 2: you can also add an image using data-image tag
+    -->
+            <div class="logo">
+                <a href="http://www.abc.com" class="simple-text logo-normal">
+                    SocioCharge Dashboard
+                </a>
+            </div>
+            <div class="sidebar-wrapper">
+                <ul class="nav">
+                  <!-- <li class="nav-item <?php if($page=='dashboard'){?>active<?php }?> ">
+                        <a class="nav-link" href="../admin/dashboard.php">
+                            <i class="material-icons">dashboard</i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+                   
+                    <li class="nav-item <?php if($page=='dashboard'){?>active<?php }?> ">
+                        <a class="nav-link" href="../admin/table.php">
+                            <i class="material-icons">content_paste</i>
+                            <p>IA-S Management</p>
+                        </a>
+                    </li>-->
+                    <?php if(($_SESSION['type']=='individual' and $_SESSION['ustatus']=='1') || $_SESSION['type']=='admin')
+{ 
+
+?>
+                     <li class="nav-item <?php if($page=='member'){?>active<?php }?> ">
+                        <a class="nav-link" href="editmember.php">
+                            <i class="material-icons">person</i>
+                            <p>Member Management</p>
+                        </a>
+                    </li>
+                    <?php }?>
+                    <?php if(($_SESSION['type']=='brand' and $_SESSION['ustatus']=='1') || $_SESSION['type']=='admin')
+{ 
+
+?>
+                     <li class="nav-item <?php if($page=='vendor'){?>active<?php }?> ">
+                        <a class="nav-link" href="editvendor.php">
+                            <i class="material-icons">person</i>
+                            <p>Vendor Management</p>
+                        </a>
+                    </li>
+                    <?php }?>
+                    <?php if(($_SESSION['type']=='brand' and $_SESSION['store']=='Y' and $_SESSION['ustatus']=='1') || $_SESSION['type']=='admin')
+{ 
+
+?>
+                    <li class="nav-item <?php if($page=='store'){?>active<?php }?> ">
+                        <a class="nav-link" href="editstore.php">
+                            <i class="material-icons">person</i>
+                            <p>Store Management</p>
+                        </a>
+                    </li>
+                    <?php }?> <?php if(($_SESSION['type']=='brand' and $_SESSION['ustatus']=='1') || $_SESSION['type']=='admin')
+{ 
+
+?>
+                    <li class="nav-item <?php if($page=='campaign'){?>active<?php }?> ">
+                        <a class="nav-link" href="editcampaign.php">
+                            <i class="material-icons">library_books</i>
+                            <p>Campaign Management</p>
+                        </a>
+                    </li>
+                    <?php }?>
+                    <?php if(($_SESSION['type']=='cause' and $_SESSION['ustatus']=='1') || $_SESSION['type']=='admin')
+{ ?>
+                    <li class="nav-item <?php if($page=='cause'){?>active<?php }?> ">
+                        <a class="nav-link" href="editcause.php">
+                            <i class="material-icons">library_books</i>
+                            <p>CSO Management</p>
+                        </a>
+                    </li>
+                    <?php }?>
+                     <li class="nav-item <?php if($page=='logout'){?>active<?php }?> ">
+                        <a class="nav-link" href="logout.php">
+                            <i class="material-icons">person</i>
+                            <p>Logout</p>
+                        </a>
+                    </li>
+                    <!--<li class="nav-item <?php if($page=='dashboard'){?>active<?php }?> ">
+                        <a class="nav-link" href="../admin/icons.php">
+                            <i class="material-icons">bubble_chart</i>
+                            <p>Icons</p>
+                        </a>
+                    </li>
+                    <li class="nav-item <?php if($page=='dashboard'){?>active<?php }?> ">
+                        <a class="nav-link" href="../admin/maps.php">
+                            <i class="material-icons">location_ons</i>
+                            <p>Maps</p>
+                        </a>
+                    </li>
+                    <li class="nav-item ">
+                        <a class="nav-link" href="../examples/notifications.php">
+                            <i class="material-icons">notifications</i>
+                            <p>Notifications</p>
+                        </a>
+                    </li>
+                    <li class="nav-item active-pro">
+                        <a class="nav-link" href="../examples/upgrade.php">
+                            <i class="material-icons">unarchive</i>
+                            <p>Upgrade to PRO</p>
+                        </a>
+                    </li>-->
+                </ul>
+            </div>
+        </div>

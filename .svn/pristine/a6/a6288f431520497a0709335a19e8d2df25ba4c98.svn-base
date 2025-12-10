@@ -1,0 +1,72 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	
+	class Admin
+	{
+		var $objDbCon;	// For Connection
+		
+		function Admin()
+		{   				
+			$this->objDbCon = new Database();		
+		}
+		
+		function login($tmpUsername, $tmpPassword, $tmpReceive)
+		{
+			$strSql = "SELECT username, admin_id, first_name, last_name FROM tbladmin WHERE username = '".$tmpUsername."' AND passwd = '".md5($tmpPassword)."' AND status = 1";	
+			
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRows() > 0) {
+		
+				$objRowObj = mysql_fetch_object($objRs);						
+				$tmpReceive['first_name']	= $objRowObj->first_name;			
+				$tmpReceive['last_name']	= $objRowObj->last_name;						
+				$tmpReceive['username']		= $objRowObj->username;			
+				$tmpReceive['admin_id']		= $objRowObj->admin_id;
+	
+				$strSql = "UPDATE tbladmin SET date_access = now() WHERE username = '".$tmpUsername."'";		
+				$bolStatus = $this->objDbCon->updateQuery($strSql);
+				
+				return $bolStatus;
+			}
+			else {
+				return false;
+			}
+		}
+		
+		function getAdmin()
+		{
+			echo $_SESSION['S_ADMINNAME'];
+		}		
+	
+		#	Check Session for Admin Section
+		function checkPermission($tmpModuleId)
+		{			
+			$strSql = "SELECT status FROM tblpagepermission WHERE module_id ='".$tmpModuleId."' AND  admin_id = '".$_SESSION['S_ADMINID']."' AND status = 1";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRows() <= 0) {
+				global $strTemplateAbsPath;
+				include($strTemplateAbsPath."index.php");
+				exit;
+			}
+		}		
+	
+		#	Check Permission for Admin Section
+		function isPermission($tmpModuleId)
+		{			
+			$strSql = "SELECT status FROM tblpagepermission WHERE module_id ='".$tmpModuleId."' AND admin_id = '".$_SESSION['S_ADMINID']."' AND status = 1";		
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRows() > 0) {
+				return true;
+			}
+			else {
+				return false;
+			}
+		}
+		function leftMasterRecord()
+		{
+			$strSql = "SELECT * FROM tblplanfeature WHERE pid = 0 ORDER BY name";		
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}
+	}
+?>

@@ -1,0 +1,93 @@
+<?php session_start();
+
+//error_reporting(0);
+		header("Expires: Sat, 01 Feb 2007 00:00:00 GMT");
+		header("Last-Modified: ".gmdate("D, d M Y H:i:s")." GMT");
+		header("Cache-Control: post-check=0, pre-check=0",false);
+		session_cache_limiter("must-revalidate");
+		//header('Content-Type: image/jpeg');
+		ob_start();
+		
+//gc_enable();
+/*if($_SESSION['uid']==1){echo (date('H:i:s')."<br>");
+echo "Memory use: ".memory_get_usage();
+}*/
+		ini_set("memory_limit","-1"); 
+date_default_timezone_set('Asia/Calcutta');
+		/** Start: Site Settings */		
+		//Website Path Settings
+
+		$strPathInfo		= '';
+		$strSiteUrl			= "http://" . $_SERVER["HTTP_HOST"] . "/".$strPathInfo;
+
+		$strAdminUrl		= $strSiteUrl."admin/";
+		$strAdminImageUrl	= $strAdminUrl."images/";
+		$strImageUrl		= $strSiteUrl."images/";
+		$strUploadUrl		= $strSiteUrl."upload/";
+		$strCssUrl			= $strSiteUrl."css/";
+		$strImageUrl		= $strSiteUrl."images/";
+	//	$strSiteAbsPath		= "c:xampp/htdocs/scnew/";
+	//	$strSiteAbsPath		= "/srv/disk1/2706152/www/sociocreation.com/";
+		$strSiteAbsPath		= "/var/www/html/";
+		$strClassAbsPath	= $strSiteAbsPath."classes/";
+		$strTemplateAbsPath	= $strSiteAbsPath."template/";
+		$strAdminAbsPath	= $strSiteAbsPath."admin/";
+		$strUploadAbsPath	= $strSiteAbsPath."/admin/upload/";
+		$strBlAbsPath		= $strSiteAbsPath."bl/";
+
+		 $strSiteName		= 'Brand Management';
+		$strAdminEmail		= "hemant@sociocharge.com";
+		$strAdminName		= "Admin";
+		$strAdminUname		= "admin@sociocharge.com";
+
+		#	CMS Settings		
+		$inc_new		= $strSiteUrl."admin/cms/";
+		$img_new		= $strSiteUrl."images/";
+		$phyimg_new		= $strSiteAbsPath. "images/"; 
+		/** End: Site Settings */
+		
+		/** Start: Database Setting */
+		//echo($strSiteName);
+		
+		
+		
+		$dbHost		= "localhost";
+		$dbUser		= "root";
+		$dbPass		= "root_charge";
+		$dbName		= "2706152_sc";
+		
+	/*	
+		$dbHost		= "localhost";
+		$dbUser		= "sociocharge_sc";
+		$dbPass		= "sociocharge_sc@323";
+		$dbName		= "2706152_sc";
+		
+		$dbHost		= "localhost";
+		$dbUser		= "root";
+		$dbPass		= "guptaji";
+		$dbName		= "scbrand";
+		*/
+		
+		
+		define("DB_NAME", $dbName);					// db name
+		define("DB_USER", $dbUser);					// db username
+		define("DB_PASS", $dbPass);					// db password
+		define("DB_HOST", $dbHost);
+
+
+
+	
+		/** Start: Other Setting */
+		$gintPageSize			= "20";
+$pre = "jd";
+		$strMetaTitle			= $strSiteName.' Customer Care';
+		$strMetaKeyword			= '';
+		$strMetaDescription		= '';
+
+		if(!isset($_REQUEST['pn'])) {
+ 			$_REQUEST['pn'] = 1;
+		}
+		
+	//	echo getcwd();
+
+?>

@@ -1,0 +1,693 @@
+<?php 	
+//require_once $strSiteAbsPath."classes/common/message.php";
+
+//require_once $strSiteAbsPath."classes/common/resize.php";
+
+require_once $strSiteAbsPath."classes/common/database.php";
+//require_once "Mail.php";
+
+		//$objMsg1		= new Message();
+	class Functions
+	{
+		var $cond;
+	function Functions()
+		{  
+				
+				$this->objDbCon = new Database();
+				//$this->image = new SimpleImage();
+		}
+		
+		
+		#	No of different code generation through this cade pow(62, $gintRandomCodeSize)		
+		function randCode($tmpNoof)
+		{
+			global $gintRandomCodeSize;		
+			$strAlphanum = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+			$strCode = substr(str_shuffle($strAlphanum), 0, $tmpNoof);
+			return $strCode; 		
+		}
+		function randCodeChar($tmpNoof)
+		{
+			global $gintRandomCodeSize;		
+			$strAlphanum = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+			$strCode = substr(str_shuffle($strAlphanum), 0, $tmpNoof);
+			return $strCode; 		
+		}
+		function randCodeNum($tmpNoof)
+		{
+			global $gintRandomCodeSize;		
+			$strAlphanum = "0123456789012345678901234567890123456789012345678901234567890123456789";
+			$strCode = substr(str_shuffle($strAlphanum), 0, $tmpNoof);
+			return $strCode; 		
+		}
+		function getCategoryName($sid)
+		{
+			$strSql="SELECT GROUP_CONCAT(category) category FROM tblcategory WHERE id in (".$sid.")";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->category;
+		}
+		function categoryDetail($id)
+		{
+			$strSql="SELECT * FROM tblcategory WHERE id='".$id."'";
+			die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow;
+		}
+function getIP(){
+   
+     $sql = "select ip from tblip";
+    
+    $objRs = $this->objDbCon->dbQuery($sql);
+    $objRow = mysql_fetch_object($objRs);
+    return $objRow->ip;
+    
+}
+
+function getVendorWallet($id,$amount){
+   
+     $sql = "select sum(couponamount) as total from tblcodes where company_id='".$id."' group by company_id";
+     $objRs = $this->objDbCon->dbQuery($sql);
+	 $objRow = $this->objDbCon->fetchRows();
+    $balance = $amount-$objRow->total;
+    return $balance;
+    
+}
+function getAmount($id){
+   
+     $sql = "select couponamount from tblcodes where couponcode='".$id."'";
+	// die($sql);
+     $objRs = $this->objDbCon->dbQuery($sql);
+	 $objRow = $this->objDbCon->fetchRows();
+    $balance = $objRow->couponamount;
+    return $balance;
+    
+}
+
+
+function listBrands()
+{
+			$sql1 = "select * from tbl_vendor where status='1'";
+			// die($sql1);
+			$objRs1 = $this->objDbCon->dbQuery($sql1);
+			 if(mysqli_num_rows($objRs1)>0)
+			 {
+				while($objRow1 = mysqli_fetch_object($objRs1))
+				{
+					//echo($objRow1->logo." ".'admin/upload/'.$objRow1->logo);
+					if($objRow1->logo!='' and file_exists('admin/upload/'.$objRow1->logo))
+					{
+						$img = 'admin/upload/'.$objRow1->logo;
+					}
+					else
+					{
+						$img='img/brand-logo/Starbucks.jpg';
+					}
+					echo('<li>
+                <div class="brands-logo">
+                    <img src="'.$img.'">
+                </div>
+                <div class="contant-info">
+                    <div class="name">'.$objRow1->company_name.'</div>
+                    <div class="b-label">Coffee company</div>
+                </div>
+            </li>');
+				}
+				
+			 }
+}
+
+function listBrands1()
+{
+	echo("This is for testing");
+			
+}
+
+
+function listCauses($code)
+{
+			$sql1 = "select * from tbl_cause where status='1' and FIND_IN_SET(".$code.",category) limit 12";
+			// die($sql1);
+			$objRs1 = $this->objDbCon->dbQuery($sql1);
+			 if(mysqli_num_rows($objRs1)>0)
+			 {
+				while($objRow1 = mysqli_fetch_object($objRs1))
+				{
+					if($objRow1->image1!='' and file_exists('upload/'.$objRow1->image1))
+					{
+						$img = 'upload/'.$objRow1->image1;
+					}
+					else
+					{
+						$img='https://dummyimage.com/260x200/d4d2d4/b3b3b3.jpg&text=sociocharge';
+					}
+					if($objRow1->category!='')
+					$cat = $this->getCategoryName($objRow1->category);
+					else
+					$cat = '';
+					echo('<div class="causes-item">
+                            <div class="img m-b-10"><a href="causes-detail.php?pid='.$objRow1->vendor_id.'&cid='.$_REQUEST['cid'].'"><img alt="260x200" class="img-responsive" src="'.$img.'"></a></div>
+                            <div class="p-10">
+                                <div class="name m-b-10"><a href="causes-detail.php?pid='.$objRow1->vendor_id.'&cid='.$_REQUEST['cid'].'">'.$objRow1->company_name.'</a></div>
+                                <ul class="list-unstyled item-short-info">
+                                    <li><strong>Category:</strong> '.$cat.'</li>
+                                    <li><strong>Working Since:</strong> '.$objRow1->est_year.'</li>
+                                    <li><strong>Registration No:</strong> '.$objRow1->regist_num.'</li>
+									<li><strong>Description:</strong> Education is so fundamental to our being, we can not imagine life without it. Everyone on this living...</li>
+                                </ul>
+                            </div>
+                        </div>');
+				}
+				
+			 }
+}
+
+
+function listCause($code)
+{
+	$c['code']=$code;
+	$objRaw = $this->useCode($c);
+	
+	if($objRaw!='2' and $objRaw!='3')
+	{
+		 if($objRow->is_cause=='Y'){
+				$sqlcamp = "select causes from tblcampaign1  where status='1' and id='".$objRow->camp_id."'"; 
+				 $objcamp = $this->objDbCon->dbQuery($sqlcamp);
+				 $objcamp = $this->objDbCon->fetchRows();
+				 
+			 $sql1 = "select * from tbl_cause where vendor_id in (".$objcamp->causes.") and status='1' limit 12";
+			 }
+			 else{
+			 $sql1 = "select * from tbl_cause where status='1' limit 12";
+			 }
+			// die($sql1);
+			 $objRs1 = $this->objDbCon->dbQuery($sql1);
+			 if(mysqli_num_rows($objRs1)>0)
+			 {
+				while($objRow1 = mysqli_fetch_object($objRs1))
+				{
+					if($objRow1->image1!='' and file_exists('upload/'.$objRow1->image1))
+					{
+						$img = 'upload/'.$objRow1->image1;
+					}
+					else
+					{
+						$img='https://dummyimage.com/260x200/d4d2d4/b3b3b3.jpg&text=sociocharge';
+					}
+					if($objRow1->category!='')
+					$cat = $this->getCategoryName($objRow1->category);
+					else
+					$cat = '';
+					
+					echo('<div class="causes-item">
+                            <div class="img m-b-10"><a href="causes-detail.php?cid='.$objRow1->vendor_id.'"><img alt="260x200" class="img-responsive" src="'.$img.'"></a></div>
+                            <div class="p-10">
+                                <div class="name m-b-10"><a href="causes-detail.php?cid='.$objRow1->vendor_id.'">'.$objRow1->company_name.'</a></div>
+                                <ul class="list-unstyled item-short-info">
+                                    <li><strong>Category:</strong> '.$cat.'</li>
+                                    <li><strong>Working Since:</strong> '.$objRow1->est_year.'</li>
+                                    <li><strong>Registration No:</strong> '.$objRow1->regist_num.'</li>
+                                </ul>
+                            </div>
+                        </div>');
+				}
+				
+			 }
+	}
+}
+
+
+function listCause($code)
+{
+	$c['code']=$code;
+	$objRaw = $this->useCode($c);
+	
+	if($objRaw!='2' and $objRaw!='3')
+	{
+		 if($objRow->is_cause=='Y'){
+				$sqlcamp = "select causes from tblcampaign1  where status='1' and id='".$objRow->camp_id."'"; 
+				 $objcamp = $this->objDbCon->dbQuery($sqlcamp);
+				 $objcamp = $this->objDbCon->fetchRows();
+				 
+			 $sql1 = "select * from tbl_cause where vendor_id in (".$objcamp->causes.") and status='1' limit 12";
+			 }
+			 else{
+			 $sql1 = "select * from tbl_cause where status='1' limit 12";
+			 }
+			// die($sql1);
+			 $objRs1 = $this->objDbCon->dbQuery($sql1);
+			 if(mysqli_num_rows($objRs1)>0)
+			 {
+				while($objRow1 = mysqli_fetch_object($objRs1))
+				{
+					if($objRow1->image1!='' and file_exists('upload/'.$objRow1->image1))
+					{
+						$img = 'upload/'.$objRow1->image1;
+					}
+					else
+					{
+						$img='https://dummyimage.com/260x200/d4d2d4/b3b3b3.jpg&text=sociocharge';
+					}
+					if($objRow1->category!='')
+					$cat = $this->getCategoryName($objRow1->category);
+					else
+					$cat = '';
+					
+					echo('<div class="causes-item">
+                            <div class="img m-b-10"><a href="causes-detail.php?cid='.$objRow1->vendor_id.'"><img alt="260x200" class="img-responsive" src="'.$img.'"></a></div>
+                            <div class="p-10">
+                                <div class="name m-b-10"><a href="causes-detail.php?cid='.$objRow1->vendor_id.'">'.$objRow1->company_name.'</a></div>
+                                <ul class="list-unstyled item-short-info">
+                                    <li><strong>Category:</strong> '.$cat.'</li>
+                                    <li><strong>Working Since:</strong> '.$objRow1->est_year.'</li>
+                                    <li><strong>Registration No:</strong> '.$objRow1->regist_num.'</li>
+                                </ul>
+                            </div>
+                        </div>');
+				}
+				
+			 }
+	}
+}
+function useCode($c)
+{
+	$sql = "select * from tblcodes where status='1' and couponcode='".$c['code']."' and date(startdate)<='".date('Y-m-d')."' and date(enddate)>='".date('Y-m-d')."'";
+	// die($sql);
+     $objRs = $this->objDbCon->dbQuery($sql);
+	 if(mysqli_num_rows($objRs)>0)
+	 {
+		 $objRow = $this->objDbCon->fetchRows();
+		 $total = $this->checkUsedCode($c['code'],$objRow->codetype);
+			 if($total>0) return '3';
+			 else{
+				 return $objRow;
+			 }
+	 }
+	 else
+	 {
+		 return '2';
+	 }
+}
+function checkUsedCode($code,$codetype)
+{
+   
+   if($codetype=='1') $cond = '';
+   if($codetype=='2') $cond = " and userid!='".$_SESSION['userid']."'";
+    
+     $sql = "select count(*) as total from tblusedcode where code='".$code."'".$cond;
+	// die($sql);
+     $objRs = $this->objDbCon->dbQuery($sql);
+	 $objRow = $this->objDbCon->fetchRows();
+    
+    return $objRow->total;
+    
+}
+
+
+
+
+	function insertCode($c){
+   
+     $sql = "select * from tblcodes where status='1' and couponcode='".$c['code']."' and date(startdate)<='".date('Y-m-d')."' and date(enddate)>='".date('Y-m-d')."'";
+	 
+     $objRs = $this->objDbCon->dbQuery($sql);
+	 if(mysqli_num_rows($objRs)>0)
+	 {
+		 
+		 $objRow = $this->objDbCon->fetchRows();
+		 
+		 if($c['causeid']!='' && $c['email']!='' && $c['thankyou']=='1')
+		 {
+			  
+			  $sqle = "select * from `tblcustomer1` where email='".$c['email']."'";
+	 		  $objRse = $this->objDbCon->dbQuery($sqle);
+	 		  if(mysqli_num_rows($objRse)>0)
+	 		  {
+				  $objRowe = $this->objDbCon->fetchRows();
+				  $id=$objRowe->id;
+			  }else{
+			  $sql2 = "INSERT INTO `tblcustomer1` (`cust_name`, `age`, `email`, `gender`, `location`, `city`, `register_on`, `last_active`, `profession`, `telephone`, `wallet_socios`, `image`, `status`, `poston`) VALUES ('".$c['name']."', '', '".$c['email']."', '".$c['gender']."', '', '', '', '', '', '7987979798', '".$objRow->amount."','".$c['picture']."','1', now())";
+			  $this->objDbCon->insertQuery($sql2);
+			  $id = $this->objDbCon->insertId();
+			  }
+			  $sql1="INSERT INTO `tblusedcode` (`camp_id`, `code`, `amount`, `cause`, `userid`, `poston`, `status`) VALUES ('".$objRow->camp_id."', '".$c['code']."', '".$objRow->couponamount."', '".$c['causeid']."','".$id."', now(), '1')";
+		//	 die($sql1); 
+		 $this->objDbCon->insertQuery($sql1);
+		 }
+		 
+	 }
+	 else
+	 {
+		 return '2';
+	 }
+    
+  //  return $objRow->total;
+    
+}
+
+
+function getTotalAmount($cid)
+		{
+			$strSql="SELECT sum(amount) as total FROM tblusedcode WHERE cause='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->total;
+		}
+		function getTotalCode($cid)
+		{
+			$strSql="SELECT count(*) as total FROM tblcodes WHERE cause='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->total;
+		}
+		
+		function getBalance($cid)
+		{
+			$strSql="SELECT wallet_balance FROM tbl_vendor WHERE vendor_id='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->wallet_balance;
+		}
+		function getVendorName($cid)
+		{
+			$strSql="SELECT company_name FROM tbl_vendor WHERE vendor_id='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->company_name;
+		}
+		
+		function getVendorCode($cid)
+		{
+			$strSql="SELECT vcode FROM tblvcode WHERE vendor_id='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->vcode;
+		}
+		function getStoreName($cid)
+		{
+			$strSql="SELECT company_name FROM tblstore WHERE id='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->store_name;
+		}
+		function getVendor($cid)
+		{
+			$strSql="SELECT v.*,c.couponamount FROM tbl_vendor as v left join tblcodes as c on v.vendor_id=c.company_id WHERE c.couponcode='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow;
+		}
+		function getCause($cid)
+		{
+			$strSql="SELECT * FROM tbl_cause WHERE vendor_id='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow;
+		}
+		function noSocios($ctype)
+		{
+			if($ctype=='cause' || $ctype=='vendor')
+			$strSql="SELECT count(*) as total FROM tbl_".$ctype." WHERE status='1'";
+			elseif($ctype=='customer')
+			$strSql="SELECT count(*) as total FROM tblcustomer1 WHERE status='1'";
+			else
+			$strSql="SELECT count(cause) as total FROM tblusedcode WHERE amount>0 group by cause";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow->total;
+			
+			return '0';
+		}
+		
+function getMember($cid)
+		{
+			$strSql="SELECT * FROM tbladmin WHERE admin_id='".$cid."'";
+			//die($strSql);
+			$this->objDbCon->dbQuery($strSql);
+			$objRow = $this->objDbCon->fetchRows();
+			
+			return $objRow;
+		}
+
+function convert_number($number) 
+{ 
+    if (($number < 0) || ($number > 999999999)) 
+    { 
+    throw new Exception("Number is out of range");
+    } 
+
+    //$Gn = floor($number / 1000000);  /* Millions (giga) */ 
+    //$number -= $Gn * 1000000;
+    $lc = floor($number / 100000);     /* Lac  */ 
+    $number -= $lc * 100000; 
+    $kn = floor($number / 1000);     /* Thousands */ 
+    $number -= $kn * 1000; 
+    $Hn = floor($number / 100);      /* Hundreds  */ 
+    $number -= $Hn * 100; 
+    $Dn = floor($number / 10);       /* Tens (deca) */ 
+    $n = $number % 10;               /* Ones */ 
+
+    $res = ""; 
+
+   /* if ($Gn) 
+    { 
+        $res .= $this->convert_number($Gn) . " Million"; 
+    }*/ 
+	if ($lc) 
+    { 
+        $res .= (empty($res) ? "" : " ") . 
+            $this->convert_number($lc) . " Lac"; 
+    } 
+    if ($kn) 
+    { 
+        $res .= (empty($res) ? "" : " ") . 
+            $this->convert_number($kn) . " Thousand"; 
+    } 
+
+    if ($Hn) 
+    { 
+        $res .= (empty($res) ? "" : " ") . 
+            $this->convert_number($Hn) . " Hundred"; 
+    } 
+
+    $ones = array("", "One", "Two", "Three", "Four", "Five", "Six", 
+        "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", 
+        "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eightteen", 
+        "Nineteen"); 
+    $tens = array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty", 
+        "Seventy", "Eigthy", "Ninety"); 
+
+    if ($Dn || $n) 
+    { 
+        if (!empty($res)) 
+        { 
+            $res .= " and "; 
+        } 
+
+        if ($Dn < 2) 
+        { 
+            $res .= $ones[$Dn * 10 + $n]; 
+        } 
+        else 
+        { 
+            $res .= $tens[$Dn]; 
+
+            if ($n) 
+            { 
+                $res .= "-" . $ones[$n]; 
+            } 
+        } 
+    } 
+
+    if (empty($res)) 
+    { 
+        $res = "zero"; 
+    } 
+
+    return $res; 
+} 
+static function checkSession($module='',$ipp='')
+		{
+global $ip;
+//if($module=='cour_payment')  die($_SERVER['REMOTE_ADDR']);
+
+//$uid = array('1','3','16','17','24','21','59','152','153','106','187');
+$uid = $_SESSION['iprestrict'];
+//if($module=='ordercreport') die($module." ".$module_perm." ".$_SESSION['uid']);
+//if($module<>'' and !in_array($_SESSION['uid'],$uid)){			
+if($module<>'' and $_SESSION['iprestrict']=='0'){			
+			$module_perm = explode(",",$_SESSION['module_perm']);
+			$ips = explode(",",$ip);
+
+//$headers = apache_request_headers(); $_SERVER['REMOTE_ADDR'] = $headers["X-Forwarded-For"];
+//die($_SERVER['REMOTE_ADDR']);
+			if($ipp==''){
+				if(($module=='admin' and $_SESSION['uid']<>'1') or !in_array($_SERVER['REMOTE_ADDR'],$ips))
+				{
+					header("Location: welcome.php");
+				}
+				elseif(($_SESSION['uid']<>'1' and !in_array($module,$module_perm)) or !in_array($_SERVER['REMOTE_ADDR'],$ips))
+				{
+					header("Location: welcome.php");
+				}
+			}
+			elseif($_SESSION['uid']<>'1' and !in_array($module,$module_perm))
+			{	
+				header("Location: welcome.php");
+			}
+	}
+// die($_SESSION['username']);
+			if(!isset($_SESSION['username']) or $_SESSION['username']=='') {
+				global $strAdminUrl;
+				//die("Location: ".$strAdminUrl."index.php?table=4");
+				header("Location: ".$strAdminUrl."index.php?table=4");
+				//header('Window-target: _parent');
+				exit;
+			}
+			//if($_SESSION['username']=='admin') die($_SESSION['username']);
+		}
+	
+		#	Check Session for User Interface
+		function checkSessionUI()
+		{
+			$pageName		=	basename($_SERVER['HTTP_REFERER']);
+			$queryString	=	$_SERVER['QUERY_STRING'];
+			//die($_SESSION['username']);
+			if(!isset($_SESSION['username']) or $_SESSION['username']=="") {
+				global $strSiteUrl;
+				//die("Abhishek");
+				header('location: '.$pageName.'?'.$queryString.'&act=login');
+				exit;
+			}		
+		}
+
+		#	Check Session for Designer Admin Section
+		function checkSessionUser()
+		{
+			if(!isset($_SESSION['userid'])) { 
+				global $strSiteUrl;
+				$strRef = '';
+				if(isset($_REQUEST['ref'])) {
+					$strRef = '?ref=checkout';
+				}
+				//@header("Location: ".$strSiteUrl."login.php".$strRef);
+				//exit;
+				echo("<script>alert('Please signin first')</script>");
+				return false;
+			}		
+		}
+
+	function sendVerifiedCause($uid)
+	{
+		global $strAdminEmail,$strSiteUrl;
+		$user = $this->getCause($uid);
+		$to = $user->email;
+$subject = 'Your profile on sociocharge is active';
+$from = $strAdminEmail;
+ 
+// To send HTML mail, the Content-type header must be set
+$headers  = 'MIME-Version: 1.0' . "\r\n";
+$headers .= 'Content-type: text/html; charset=iso-8859-1' . "\r\n";
+ 
+// Create email headers
+$headers .= 'From: '.$from."\r\n".
+    'Reply-To: '.$from."\r\n" .
+    'X-Mailer: PHP/' . phpversion();
+ 
+
+
+// Compose a simple HTML email message
+$message = '<html><body>';
+$message .= '<p>Hello,</p>';
+$message .= '<p>Congratulations!<br><br>Profile of your CSO is active on sociocharge.com. Here is the profile link.<br><br> <a href="'.$strSiteUrl.'">'.$strSiteUrl.'</a><br><br>Now, this profile will be visible to businesses as well as people. You can also share profile link to
+followers of your CSO. Supporters of your CSO will be able to support you financially through
+this profile.<br><br>Once again, I welcome your CSO on sociocharge.com</p><p><br>Thanks,<br><br>Hemant<br>Founder, Sociocharge.com</a></p>';
+$message .= '</body></html>';
+			mail($to, $subject, $message, $headers);
+		
+	}
+	
+	
+	function sendVerifiedBrand($uid)
+	{
+		global $strAdminEmail,$strSiteUrl;
+		$user = $this->getCause($uid);
+		$to = $user->email;
+$subject = 'Your account is active on Sociocharge';
+$from = $strAdminEmail;
+ 
+// To send HTML mail, the Content-type header must be set
+$headers  = 'MIME-Version: 1.0' . "\r\n";
+$headers .= 'Content-type: text/html; charset=iso-8859-1' . "\r\n";
+ 
+// Create email headers
+$headers .= 'From: '.$from."\r\n".
+    'Reply-To: '.$from."\r\n" .
+    'X-Mailer: PHP/' . phpversion();
+ 
+
+
+// Compose a simple HTML email message
+$message = '<html><body>';
+$message .= '<p>Hello,</p>';
+$message .= '<p>Congratulations!<br><br>Your account is active on sociocharge.com. Here is the link to access your account.<br><br> <a href="'.$strSiteUrl.'">'.$strSiteUrl.'</a><br><br>Please let us know how much commitment you would like to make for your cause marketing campaigns.<br><br>Once your wallet balance is updated, you can select CSOs for your campaigns and create
+campaigns as per your needs.<br><br>Once again, I welcome your organization on sociocharge.com</p><p><br>Thanks,<br><br>Hemant<br>Founder, Sociocharge.com</a></p>';
+$message .= '</body></html>';
+			mail($to, $subject, $message, $headers);
+		
+	}
+
+		
+		function sendVerifiedIndividual($uid)
+	{
+		global $strAdminEmail,$strSiteUrl;
+		$user = $this->getMember($uid);
+		$to = $user->email;
+$subject = 'Your account is active on Sociocharge';
+$from = $strAdminEmail;
+ 
+// To send HTML mail, the Content-type header must be set
+$headers  = 'MIME-Version: 1.0' . "\r\n";
+$headers .= 'Content-type: text/html; charset=iso-8859-1' . "\r\n";
+ 
+// Create email headers
+$headers .= 'From: '.$from."\r\n".
+    'Reply-To: '.$from."\r\n" .
+    'X-Mailer: PHP/' . phpversion();
+ 
+
+
+// Compose a simple HTML email message
+$message = '<html><body>';
+$message .= '<p>Hello,</p>';
+$message .= '<p>Congratulations!<br><br>Your account is active on sociocharge.com. Here is the link to access your account.<br><br> <a href="'.$strSiteUrl.'">'.$strSiteUrl.'</a><br><br>Once again, I welcome you on sociocharge.com</p><p><br>Thanks,<br><br>Hemant<br>Founder, Sociocharge.com</a></p>';
+$message .= '</body></html>';
+			mail($to, $subject, $message, $headers);
+		
+	}
+		
+
+}
+ ?>

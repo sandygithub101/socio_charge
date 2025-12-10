@@ -1,0 +1,24 @@
+<?php  
+	require_once "../conf.php";
+	//$objMsg	= new Message();
+//$con	=	mysql_connect(DB_HOST,DB_USER,DB_PASS);
+//	mysql_select_db(DB_NAME,$con);
+//	$ip = $_SERVER['REMOTE_ADDR'];
+//$sql = "update tbladmin set cookie='', session='', ip='', last_ip='".$ip."', date_access=now() where username='".$_SESSION['username']."'";
+//die($sql);
+//	mysql_query($sql);
+	
+	unset($_SESSION['S_ADMINFIRSTNAME']);
+	unset($_SESSION['S_ADMINLASTNAME']);
+	
+	unset($_SESSION['S_ADMINNAME']);
+	unset($_SESSION['S_ADMINID']);
+	unset($_SESSION['username']);
+	unset($_COOKIE['mtwebLogin']);
+	
+	$_SESSION['username']='';
+//$row=1;
+//	$objMsg->setMessage("AO_LOGOUT");
+	@header("Location: ./index.php?table=3");
+	exit;
+?>

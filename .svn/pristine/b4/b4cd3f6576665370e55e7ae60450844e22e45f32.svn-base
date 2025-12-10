@@ -1,0 +1,196 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	/**
+		#	All classes start with capital letter.
+		#	Stock interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addStock, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setStock, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listStock etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isStock, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all database related issue of Member Management.
+	*/
+
+	class Store
+	{
+		var $objDbCon;	// For Connection
+		var $intPages;
+		
+		function Store()		//	Constructor.
+		{   				
+			$this->objDbCon = new Database();		
+			$this->objFunctions = new Functions();
+		}	//	End: Constructor.
+
+	
+		
+		
+			
+			function addStore($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				
+$selectSql=$this->objDbCon->dbQuery("select * from `tblstore` where id='".$_REQUEST['id']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($selectSql) > 0){
+						
+						
+						$sql="UPDATE `scbrand`.`tblstore` SET `store_name` = '".$_REQUEST['company_name']."', `vendorid` = '".$_REQUEST['vendor']."', `contact_name` = '".$_REQUEST['contact_name']."', `contact_no` = '".$_REQUEST['phone']."', `address` = '".$_REQUEST['street']."', `state` = '".$_REQUEST['state']."',  `country` = '".$_REQUEST['country']."', `city` = '".$_REQUEST['city']."', `pincode` = '".$_REQUEST['zip']."', `poston` = now(), `status` = '1' WHERE `id` = ".$_REQUEST['id'];
+						
+							$this->objDbCon->updateQuery($sql);
+						return true;
+					}
+					else{
+						
+						$this->objDbCon->insertQuery("INSERT INTO `tblstore` (`store_name`, `vendorid`, `contact_name`, `contact_no`, `address`, `state`,`country`, `city`, `pincode`, `poston`, `status`) VALUES ('".$_REQUEST['company_name']."', '".$_REQUEST['vendor']."', '".$_REQUEST['contact_name']."','".$_REQUEST['phone']."', '".$_REQUEST['street']."', '".$_REQUEST['state']."', '".$_REQUEST['country']."','".$_REQUEST['city']."', '".$_REQUEST['zip']."', now(), '1');");
+						
+				//$this->objDbCon->insertQuery("INSERT INTO `tblstore` (`company_name`,`company_name`, `retail_store`, `email`, `password`,`street`, `city`, `zip`, `country`,`region`, `telephone`, `logo`, `created_at`, `status`, `poston`) VALUES ('".$_REQUEST['company_name']."', '".$_REQUEST['retail_store']."', '".$_REQUEST['email']."','".md5($_REQUEST['password'])."', '".$_REQUEST['street']."', '".$_REQUEST['city']."', '".$_REQUEST['zip']."', '".$_REQUEST['country']."', '".$_REQUEST['state']."', '".$_REQUEST['phone']."', '".$logo."', now(), '1', now())");
+				
+		
+				
+			//$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+					}
+			
+		}	//	End: addUser()
+			
+			
+			function addCategory($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				
+$selectSql=$this->objDbCon->dbQuery("select * from `tblcategory` where id='".$_REQUEST['id']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($selectSql) > 0){
+						$sql="UPDATE `tblcategory` SET category = '".$_REQUEST['category']."', descr = '".$_REQUEST['descr']."', `poston` = now(), `status` = '1' WHERE `id` = ".$_REQUEST['id'];
+					//	die($sql);
+							$this->objDbCon->updateQuery($sql);
+						return true;
+					}
+					else{
+						$this->objDbCon->insertQuery("INSERT INTO `tblcategory` (category, descr, `poston`, `status`) VALUES ('".$_REQUEST['category']."', '".$_REQUEST['descr']."', now(), '1');");
+					//	die($sql);
+			//$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+					}
+			
+		}	//	End: addUser()
+			
+				function listStores(){
+					if($_SESSION['type']=='brand') $cond=" where vendorid='".$_SESSION['uid']."'";
+					else $cond='';
+						$strSql="SELECT *  from tblstore".$cond;
+						
+						$objRs = $this->objDbCon->dbQuery($strSql);
+						
+					return $objRs;
+				}
+
+			function listCategory(){
+				//	if($_SESSION['type']=='brand') $cond=" where vendorid='".$_SESSION['uid']."'";
+				//	else $cond='';
+						$strSql="SELECT *  from tblcategory".$cond;
+						
+						$objRs = $this->objDbCon->dbQuery($strSql);
+						
+					return $objRs;
+				}
+			
+			
+			function delStore($tmpId)
+			{
+				$strSql = "DELETE FROM tblstore WHERE id IN (".$tmpId.")";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+				
+				return $bolStatus;
+			}	//	End: delArticle()
+			function getStore($catname){
+				global $pre;
+				$strSql="select * from  tblstore where id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow;
+	    	}
+			
+			function delCategory($tmpId)
+			{
+				$strSql = "DELETE FROM `tblcategory` WHERE id IN (".$tmpId.")";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+				
+				return $bolStatus;
+			}	//	End: delArticle()
+			function getCategory($catname){
+				global $pre;
+				$strSql="select * from  `tblcategory` where id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow;
+	    	}
+
+			
+// END VENDOR DETAILS
+function updateVenderCSV($tmpQueryValue,$id=''){ 
+					global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+					global $strUploadAbsPath,$pre;
+					$flag=0;
+					$csv = array();
+				// check there are no errors
+				if($_FILES['orderstatus']['error'] == 0){
+					$name = $_FILES['orderstatus']['name'];
+					$ext = strtolower(end(explode('.', $_FILES['orderstatus']['name'])));
+					$type = $_FILES['orderstatus']['type'];
+					$tmpName = $_FILES['orderstatus']['tmp_name'];
+				
+					// check the file is a csv
+					if($ext === 'csv'){
+						if(($handle = fopen($tmpName, 'r')) !== FALSE) {
+							// necessary if a large csv file
+							set_time_limit(0);
+							$row = 0;
+							while(($data = fgetcsv($handle, 1000, ',')) !== FALSE) {
+								// number of fields in the csv
+								$num = count($data);
+									//print_r($data);
+									//die;
+								$row;
+								// get the values from the csv
+								$csv[$row]['row1'] = $data[0];
+								$csv[$row]['row2'] = $data[1]; 
+								$csv[$row]['row3'] = $data[2];
+								$csv[$row]['row4'] = $data[3];
+								
+							if($row>0){
+							
+							$this->objDbCon->execQuery("INSERT INTO `tblstore_payment` (`vendorid`, `payment`, `chequeno`, `payment_date`, `poston`) VALUES ( '".$csv[$row]['row1']."', '".$csv[$row]['row2']."', '".$csv[$row]['row3']."', '".$csv[$row]['row4']."', now())");
+							
+									//$_SESSION['records']=	$row;
+								}    
+
+								// inc the row
+								$row++;
+								$flag=1;
+							} //die;
+							fclose($handle);
+						}
+					}
+				}
+				return $affRows;
+			}
+
+
+
+
+
+	}
+?>

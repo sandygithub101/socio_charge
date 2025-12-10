@@ -1,0 +1,98 @@
+<?php 
+	/**
+		A	-	Admin Section Message.
+		M	-	Main Site Message.
+		
+			B	-	Blank Field.
+			I	-	Invalid Field.
+			O	-	Other validation.
+	*/
+	class Message {
+
+		var $strMessage;
+		var $arrMessage;
+
+		function Message()
+		{
+			// Message variavles for Admin Section.
+			$strMessage = '';
+			$this->arrMessage = array();
+			
+		 	
+			
+			
+
+			
+			$this->arrMessage['MO_VENDOREDITNON']	= "Same Vendor already exists";
+			$this->arrMessage['MO_CAUSEEDITNON']	= "Same Cause already exists";
+			
+			
+			$this->arrMessage['AO_CAUSEADD']		= "Thanks for registration, Your account shall be active once it is verified.
+typically it takes 2 working days.";
+			$this->arrMessage['AO_VENDORADD']		= "Thanks for registration, Your account shall be active once it is verified.
+typically it takes 2 working days.";
+			$this->arrMessage['AO_EDITIONDELETE']	= "Edition has been deleted successfully";
+			$this->arrMessage['AO_EDITIONEDIT']		= "Edition detail has been updated successfully";
+			$this->arrMessage['AO_EDITIONROADD']		= "Editions with RO has been added successfully";
+
+			$this->arrMessage['AO_COMPANYADD']	= "Company has been added successfully";
+			$this->arrMessage['AO_COMPANYEDITNON']	= "Company has been Edit successfully";
+			$this->arrMessage['AO_TAXCSVADD']	= "Upload successfully";
+			$this->arrMessage['AO_TAXCSVEDITNON']	= "Some Error in Uploading";
+			$this->arrMessage['AO_TAXINVOICEADD']	= "Tax Invoice has been added successfully";
+			$this->arrMessage['AO_TAXINVOICEDITNON']	= "Some Error in Uploading";
+
+
+			$this->arrMessage['AO_ROADD']		= "New RO Schedule has been added successfully";
+			
+			$this->arrMessage['AO_ROSTATUS']		= "RO Schedule status has been updated successfully";
+			$this->arrMessage['AO_RODELETE']	= "RO Schedule has been deleted successfully";
+			$this->arrMessage['AO_ROEDIT']		= "RO Schedule detail has been updated successfully";
+			$this->arrMessage['AO_ROCOPY']		= "RO Schedule detail has been copied successfully";
+			
+			
+			$this->arrMessage['AO_STOCKADD']		= "New Stock has been added successfully";
+			$this->arrMessage['MO_STOCKEDITNON']	= "Stock has not been updated";
+			$this->arrMessage['AO_STOCKSTATUS']		= "Stock status has been updated successfully";
+			$this->arrMessage['AO_STOCKDELETE']	= "Stock has been deleted successfully";
+			$this->arrMessage['AO_STOCKEDIT']		= "Stock detail has been updated successfully";
+$this->arrMessage['AO_PRINTEDITIONS']		= "All selected editions have been submitted successfully";
+$this->arrMessage['AO_QUEUEREPORT']		= "All data have been submitted successfully";
+$this->arrMessage['AO_ROORDERADD']		= "Order has been added successfully";
+$this->arrMessage['MO_ROORDEREDIT']		= "Order has not been added due to either Not selected product option or some other error.";
+$this->arrMessage['MO_ROORDERDUP']		= "Customer has already placed the order with same product.";
+$this->arrMessage['MO_ROORDERADD']		= "Either Mobile, City or State have not fill. Please fill all detail.";
+			$_SESSION['nochange']='';
+		//$this->arrMessage['AO_STOCKSTATUS']		= "Member status has been ch anged successfully.";			
+		}
+		
+		function getMessage()
+		{
+			if(isset($_SESSION['G_SESSIONMESSAGE']) && trim($_SESSION['G_SESSIONMESSAGE']) != '') {
+				$strMsgValue = trim($_SESSION['G_SESSIONMESSAGE']);
+				echo '<font class="err">'.$this->arrMessage[$strMsgValue].'</font>';
+			}
+		}
+		function showMessage()
+		{
+			if(isset($_SESSION['G_SESSIONMESSAGE']) && trim($_SESSION['G_SESSIONMESSAGE']) != '') {
+				$strMsgValue = trim($_SESSION['G_SESSIONMESSAGE']);
+				echo '<font class="err">'.$strMsgValue.'</font>';
+			}
+		}
+		
+		function setMessage($tmpMeg)
+		{
+			$_SESSION['G_SESSIONMESSAGE'] = $tmpMeg;
+		}
+		
+		function delMessage()
+		{
+			$_SESSION['G_SESSIONMESSAGE'] = '';
+		}
+		function noRecordMessage($tmpMsg = "Record(s) are not available !!")
+		{
+			echo $tmpMsg;
+		}
+	}
+?>

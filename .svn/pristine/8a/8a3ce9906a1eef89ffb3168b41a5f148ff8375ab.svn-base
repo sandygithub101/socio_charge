@@ -1,0 +1,268 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	/**
+		#	All classes start with capital letter.
+		#	Stock interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addStock, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setStock, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listStock etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isStock, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all database related issue of Member Management.
+	*/
+
+	class Vendor
+	{
+		var $objDbCon;	// For Connection
+		var $intPages;
+		
+		function Vendor()		//	Constructor.
+		{   				
+			$this->objDbCon = new Database();		
+			$this->objFunctions = new Functions();
+		}	//	End: Constructor.
+
+	
+		
+		
+			
+			function addVendor($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				//$strSql = "INSERT INTO tbladmin ( `username` ,`briefdesc` ,`status`,poston) VALUES ('".$_REQUEST['name']."', '".$_REQUEST['briefdesc']."', '1', now())";
+//if(is_array($_REQUEST['vendor'])) $portal = implode(",",$_REQUEST['vendor']);
+
+				if((trim($_FILES['logo']['name']) == "") || (trim($_FILES['logo']['type']) == "application/octet-stream"))
+				{$logo = "";}
+				else
+				{
+					 $logo	=	time().trim($_FILES['logo']['name']);
+					 copy($_FILES['logo']['tmp_name'], $strUploadAbsPath.$logo);
+				}
+
+//die($_FILES['image1']['tmp_name']." test ".$strUploadAbsPath.$logo);
+$selectSql=$this->objDbCon->dbQuery("select * from `tbl_vendor` where vendor_id='".$_REQUEST['id']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($selectSql) > 0){
+						
+						
+						
+						
+						$sql="UPDATE `tbl_vendor` SET `company_name` = '".$_REQUEST['company_name']."', `retail_store` = '".$_REQUEST['retail_store']."', `email` = '".$_REQUEST['email']."', `street` = '".$_REQUEST['street']."', `city` = '".$_REQUEST['city']."', `zip` = '".$_REQUEST['zip']."', `country` = '".$_REQUEST['country']."', `region` = '".$_REQUEST['state']."', `telephone` = '".$_REQUEST['phone']."',`wallet_balance` = '".$_REQUEST['wallet_amount']."',";
+						
+						if($logo!='') $sql .= " `logo` = '".$logo."',";
+						if($_REQUEST['password']!='') $sql .= "`password`='".md5($_REQUEST['password'])."',";
+						
+						$sql .= "  `created_at` = now(),  `poston` = now() WHERE `vendor_id` = ".$_REQUEST['id'];
+						
+						//die($sql);
+						
+						
+						
+						$this->objDbCon->updateQuery($sql);
+						return true;
+					}
+					else{
+						$isSql=$this->objDbCon->dbQuery("select * from `tbl_vendor` where `email`='".$_REQUEST['email']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($isSql) > 0){
+						return false;
+					}
+						
+					//	die("INSERT INTO `tbl_vendor` (`company_name`, `retail_store`, `email`, `password`,`street`, `city`, `zip`, `country`,`region`, `telephone`, `logo`, `created_at`, `status`, `poston`) VALUES ('".$_REQUEST['company_name']."', '".$_REQUEST['retail_store']."', '".$_REQUEST['email']."','".md5($_REQUEST['password'])."', '".$_REQUEST['street']."', '".$_REQUEST['city']."', '".$_REQUEST['zip']."', '".$_REQUEST['country']."', '".$_REQUEST['state']."', '".$_REQUEST['phone']."', '".$logo."', now(), '1', now())");
+					$st='0';
+					
+					
+						
+				$this->objDbCon->insertQuery("INSERT INTO `tbl_vendor` (`company_name`, `retail_store`, `email`, `password`,`street`, `city`, `zip`, `country`,`region`, `telephone`,`wallet_balance`, `logo`, `created_at`, `status`, `poston`) VALUES ('".$_REQUEST['company_name']."', '".$_REQUEST['retail_store']."', '".$_REQUEST['email']."','".md5($_REQUEST['password'])."', '".$_REQUEST['street']."', '".$_REQUEST['city']."', '".$_REQUEST['zip']."', '".$_REQUEST['country']."', '".$_REQUEST['state']."', '".$_REQUEST['phone']."','".$_REQUEST['wallet_amount']."', '".$logo."', now(), '".$st."', now())");
+				
+		$id = $this->objDbCon->insertId();
+		
+		//die("update tblvcode set vendor_id='".$id."',poston=now() where (vendor_id='0' or vendor_id is null or vendor_id='') order by rand() limit 1");
+		
+			$this->objDbCon->insertQuery("update tblvcode set vendor_id='".$id."',poston=now() where (vendor_id='0' or vendor_id is null or vendor_id='') order by rand() limit 1");	
+			//$this->objDbCon->insertQuery($strSql);
+			return $id;
+					}
+			
+		}	//	End: addUser()
+			
+			
+			function addMember($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				
+$selectSql=$this->objDbCon->dbQuery("select * from `tbladmin` where admin_id='".$_REQUEST['id']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($selectSql) > 0){
+						
+						
+						
+						
+						$sql="UPDATE `tbladmin` SET `company_name` = '".$_REQUEST['company_name']."',  `email` = '".$_REQUEST['email']."', `street` = '".$_REQUEST['street']."', `city` = '".$_REQUEST['city']."', `zip` = '".$_REQUEST['zip']."', `country` = '".$_REQUEST['country']."', `region` = '".$_REQUEST['state']."', `telephone` = '".$_REQUEST['phone']."',";
+						if($_REQUEST['password']!='') $sql .= "`password`='".md5($_REQUEST['password'])."',";
+						$sql .= "  `created_at` = now(),  `poston` = now() WHERE `admin_id` = ".$_REQUEST['id'];
+						
+						//die($sql);
+						
+						
+						
+						$this->objDbCon->updateQuery($sql);
+						return true;
+					}
+					else{
+						$isSql=$this->objDbCon->dbQuery("select * from `tbladmin` where `email`='".$_REQUEST['email']."'");
+				//die('TEST');
+			
+					if(mysqli_num_rows($isSql) > 0){
+						return false;
+					}
+					$st='0';
+				$this->objDbCon->insertQuery("INSERT INTO `tbladmin` (`company_name`, `email`, `password`,`street`, `city`, `zip`, `country`,`region`, `telephone`,`created_at`, `status`, `poston`) VALUES ('".$_REQUEST['company_name']."', '".$_REQUEST['email']."','".md5($_REQUEST['password'])."', '".$_REQUEST['street']."', '".$_REQUEST['city']."', '".$_REQUEST['zip']."', '".$_REQUEST['country']."', '".$_REQUEST['state']."', '".$_REQUEST['phone']."', now(), '".$st."', now())");
+				
+		$id = $this->objDbCon->insertId();
+			return $id;
+					}
+			
+		}	//	End: addUser()
+			
+			
+			
+				function listVendors(){
+					if($_SESSION['type']=='brand') $cond=" where vendor_id='".$_SESSION['uid']."'";
+					else $cond='';
+						$strSql="SELECT *  from tbl_vendor".$cond;
+						
+						$objRs = $this->objDbCon->dbQuery($strSql);
+						
+					return $objRs;
+				}
+				
+				function listMembers(){
+					global $strAdminUname;
+					if($_SESSION['type']=='individual') $cond=" and admin_id='".$_SESSION['uid']."'";
+					else $cond='';
+						$strSql="SELECT *  from tbladmin where username!='".$strAdminUname."'".$cond;
+						
+						$objRs = $this->objDbCon->dbQuery($strSql);
+						
+					return $objRs;
+				}
+
+			
+			
+			
+			function delVendor($tmpId)
+			{
+				$strSql = "DELETE FROM tbl_vendor WHERE vendor_id IN (".$tmpId.")";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+				
+				return $bolStatus;
+			}	//	End: delArticle()
+			
+			function changeVendor($st)
+			{
+				if($st['st']=='1')
+				{
+					$this->objFunctions->sendVerifiedBrand($st['id']);
+				}
+				$strSql = "update tbl_vendor set status='".$st['st']."' WHERE vendor_id IN (".$st['id'].")";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+				
+				return $bolStatus;
+			}	//	End: delArticle()
+			function changeMember($st)
+			{
+				if($st['st']=='1')
+				{
+					$this->objFunctions->sendVerifiedIndividual($st['id']);
+				}
+				$strSql = "update tbl_vendor set status='".$st['st']."' WHERE vendor_id IN (".$st['id'].")";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+				
+				return $bolStatus;
+			}	//	End: delArticle()
+			
+			function getVendor($catname){
+				global $pre;
+				$strSql="select * from  tbl_vendor where vendor_id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow;
+	    	}
+function getMember($catname){
+				global $pre;
+				$strSql="select * from  tbladmin where admin_id= '".$catname."'";		
+				$objRs = $this->objDbCon->dbQuery($strSql);
+				$objRsRow = mysqli_fetch_object($objRs);
+				return $objRsRow;
+	    	}
+
+			
+// END VENDOR DETAILS
+function updateVenderCSV($tmpQueryValue,$id=''){ 
+					global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+					global $strUploadAbsPath,$pre;
+					$flag=0;
+					$csv = array();
+				// check there are no errors
+				if($_FILES['orderstatus']['error'] == 0){
+					$name = $_FILES['orderstatus']['name'];
+					$ext = strtolower(end(explode('.', $_FILES['orderstatus']['name'])));
+					$type = $_FILES['orderstatus']['type'];
+					$tmpName = $_FILES['orderstatus']['tmp_name'];
+				
+					// check the file is a csv
+					if($ext === 'csv'){
+						if(($handle = fopen($tmpName, 'r')) !== FALSE) {
+							// necessary if a large csv file
+							set_time_limit(0);
+							$row = 0;
+							while(($data = fgetcsv($handle, 1000, ',')) !== FALSE) {
+								// number of fields in the csv
+								$num = count($data);
+									//print_r($data);
+									//die;
+								$row;
+								// get the values from the csv
+								$csv[$row]['row1'] = $data[0];
+								$csv[$row]['row2'] = $data[1]; 
+								$csv[$row]['row3'] = $data[2];
+								$csv[$row]['row4'] = $data[3];
+								
+							if($row>0){
+							
+							$this->objDbCon->execQuery("INSERT INTO `tbl_vendor_payment` (`vendorid`, `payment`, `chequeno`, `payment_date`, `poston`) VALUES ( '".$csv[$row]['row1']."', '".$csv[$row]['row2']."', '".$csv[$row]['row3']."', '".$csv[$row]['row4']."', now())");
+							
+									//$_SESSION['records']=	$row;
+								}    
+
+								// inc the row
+								$row++;
+								$flag=1;
+							} //die;
+							fclose($handle);
+						}
+					}
+				}
+				return $affRows;
+			}
+
+
+
+
+
+	}
+?>

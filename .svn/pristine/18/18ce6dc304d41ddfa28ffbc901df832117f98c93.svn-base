@@ -1,0 +1,73 @@
+<?php
+include("conf.php");
+require_once $strSiteAbsPath."classes/common/functions1.php";
+$objFunctions = new Functions();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <title>::Sociocharge::</title>
+
+    <!-- Style -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/owl.carousel.min.css">
+    <link href="css/default.css" rel="stylesheet">
+    <link href="css/home.css" rel="stylesheet">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+        <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+<body>
+<?php include("header.php")?>
+<section class="p-t-20">
+    <div class="container social-causes">
+        <h2 class="heading text-center">Social Causes</h2>
+        <h5 class="sub-heading text-center">Causes that need our attention, explore to know more</h5>
+        <div class="owl-carousel p-t-15 p-b-20">
+            <?php $objFunctions->listCategory()?>
+        </div>
+    </div>
+</section>
+<section class="light-grey-bg p-t-20 p-b-20">
+    <div class="container p-t-20 p-b-20">
+        <h2 class="heading text-center">Brands Supporting Causes</h2>
+        <h5 class="sub-heading text-center">Socially conscious businesses supporting causes with their customers</h5>
+        <ul class="brands">
+            <?php $objFunctions->listBrands()?>
+           
+        </ul>
+    </div>
+</section>
+<section id="about-us">
+    <div class="container p-t-20 m-t-20">
+        <div class="about-info">
+            <div class="info p-b-20 m-b-20">
+                <div class="a-heading p-b-10 m-b-20">About Socio<span class="text-green">Charge</span></div>
+                <p class="text-justify">Sociocharge is an effort to connect Brands, People and Causes for greater good. We believe businesses can do well by doing good. We believe people who are working for the social and environmental causes must be supported by all of us the way we can. We believe bringing awareness about various issues our society is facing will help society to grow. We intend to make culture of ‘people helping people’ more prominent and part of our daily life.<br><br>
+
+                    Sociocharge is a platform that brings you opportunities to explore efforts people are making to make our society better and support the way you can. For businesses who believe that purpose of business goes beyond profits and cashflows, sociocharge brings cloud native purpose driven customer engagement solution. This solution helps businesses make product/service offerings more than product/service and convert customers into brand ambassadors along with increase in sale.<br><br>
+
+                    We strongly believe that collectively we can solve any issue to the best.<br><br>
+
+                    We welcome suggestions from all directions and we will make our sincere efforts to implement those workable suggestions. We are always open to for the talented individuals who would like to work with us to make this world a better place.</p>
+
+            </div>
+            <div class="img-div text-right p-t-20">
+                <img src="img/man.png">
+            </div>
+        </div>
+    </div>
+</section>
+<?php include("footer.php")?>
+</body>
+</html>

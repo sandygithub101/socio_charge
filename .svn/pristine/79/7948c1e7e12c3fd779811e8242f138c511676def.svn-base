@@ -1,0 +1,233 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	/**
+		#	All classes start with capital letter.
+		#	User interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addUser, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setUser, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listUser etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isUser, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all database related issue of Member Management.
+	*/
+
+	class User
+	{
+		var $objDbCon;	// For Connection
+		var $intPages;
+		
+		function User()		//	Constructor.
+		{   				
+			$this->objDbCon = new Database();		
+			$this->objFunctions = new Functions();
+		}	//	End: Constructor.
+
+		/**
+			Purpose:	List of all users. Used in Member Management.
+		*/
+		function listUser()
+		{
+			if(isset($_POST['sort_username']) and $_POST['sort_username']<>"")
+$cond = " and username like '%".$_POST['sort_username']."%'";
+if(isset($_POST['sort_name']) and $_POST['sort_name']<>"")
+$cond .= " and (first_name like '%".$_POST['sort_name']."%' or last_name like '%".$_POST['sort_name']."%')";
+if(isset($_POST['sort_email']) and $_POST['sort_email']<>"")
+$cond .= " and email like '%".$_POST['sort_email']."%'";
+if(isset($_SESSION['portal']) and $_SESSION['portal']<>"") $cond .= " and portal='".$_SESSION['portal']."'";
+if(!isset($cond)) $cond='';
+			$strSql = "SELECT * FROM tbladmin where status is not null and admin_id<>'1' ".$cond." ORDER BY admin_id desc";
+		//	die($strSql);
+			$objRs = $this->objDbCon->selectQuery($strSql);
+			return $objRs;
+		}	//	End: listUser()
+		
+		/**
+			Purpose:	Get information related to the given user using varible $tmpUserId.
+		*/
+		function getUser($tmpUserId)
+		{
+			$strSql = "SELECT * FROM tbladmin WHERE  admin_id = ".$tmpUserId;		
+			$objRs = $this->objDbCon->selectQuery($strSql);		
+			$objRsRow = $this->objDbCon->fetchRows();
+			return $objRsRow;
+		}	//	End: getUser()
+
+	
+
+		function changeStatus($tmpId, $tmpStatus)
+		{
+			$strSql = "UPDATE tbladmin SET status = '".$tmpStatus."' WHERE admin_id = '".$tmpId."'";		
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: changeStatus()
+		
+		/**
+			Purpose:	change the current password of the user. Successful change or not return true/false.
+		*/
+		function changePassword($tmpUserId, $tmpPasswordNew)
+		{
+			$strSql = "UPDATE tbladmin SET user_password = '".md5($tmpPasswordNew)."' WHERE admin_id = ".$tmpUserId;		
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			return $bolStatus;
+		}	//	End: changePassword()
+/**
+			Purpose:	not in use.
+		*/
+		function checkUser($email, $id="", $vid="")
+		{
+			if($id=="")
+			$strSql = "SELECT * FROM tbladmin WHERE email = '".$email."'";		
+			elseif($vid!='' and $id!='')
+			$strSql = "SELECT * FROM tbladmin WHERE (email = '".$email."' or vendor='".$vid."') and admin_id<>".$id;
+			else
+			$strSql = "SELECT * FROM tbladmin WHERE email = '".$email."' and admin_id<>".$id;
+			//die($strSql);		
+			$this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRec > 0) {
+				return false;
+			}
+			else {
+				return true;
+			}
+		}	//	End: getEmail()
+		/**
+			Purpose: Modify the user information.	
+		*/
+		function setUser($tmpQueryValue)
+		{
+			global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath;
+			if($_REQUEST['usertype']=='Vendor')
+			$flag = $this->checkUser($_REQUEST['email'],$_REQUEST['id'],$_REQUEST['vendor']);
+			else
+			$flag = $this->checkUser($_REQUEST['email'],$_REQUEST['id']);
+			if($flag)
+			{
+				$strSql = "UPDATE `tbladmin` SET `username` = '".$_REQUEST['username']."',";
+				if($_REQUEST['password']<>'')
+				{
+					$strSql .= " `password` = '".md5($_REQUEST['password'])."',";
+				}
+				if(is_array($_REQUEST['portal'])) $portal = implode(",",$_REQUEST['portal']);
+				$strSql .= " `first_name` = '".$_REQUEST['fname']."',
+				`usertype` = '".$_REQUEST['usertype']."',
+				`empid` = '".$_REQUEST['empid']."',
+				`last_name` = '".$_REQUEST['lname']."',
+				`email` = '".$_REQUEST['email']."',
+				`phone` = '".$_REQUEST['phone']."',
+				`address` = '".$_REQUEST['address']."',
+				`status` = '1' WHERE `admin_id` ='".$_REQUEST['id']."'";
+					//die($strSql);		
+					$bolStatus = $this->objDbCon->updateQuery($strSql);	
+					return $bolStatus;		
+			}
+			else return $flag;
+			
+			
+		}	//	End: setUser()
+
+		/**
+			Purpose:	database intraction function fot creation of a new user.
+		*/
+		function addUser($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				//$strSql = "INSERT INTO tbladmin ( `username` ,`briefdesc` ,`status`,poston) VALUES ('".$_REQUEST['name']."', '".$_REQUEST['briefdesc']."', '1', now())";
+//if(is_array($_REQUEST['vendor'])) $portal = implode(",",$_REQUEST['vendor']);
+
+
+				$strSql = "INSERT INTO `tbladmin` (`username` ,`password` ,`usertype` ,`empid` ,`first_name` ,`last_name` ,`email` ,`phone` ,`address` ,`date_create` ,`status`)VALUES ('".$_REQUEST['username']."', '".md5($_REQUEST['password'])."','".$_REQUEST['usertype']."', '".$_REQUEST['empid']."', '".$_REQUEST['fname']."', '".$_REQUEST['lname']."', '".$_REQUEST['email']."', '".$_REQUEST['phone']."', '".$_REQUEST['address']."', now(), '1')";
+			
+			//	print($strSql); die;
+				
+			$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+			
+		}	//	End: addUser()
+
+		/**
+			Purpose:	Remove the user record from the database.
+		*/
+		function delUser($s,$tmpId)
+		{
+			//$strSql = "DELETE FROM tbladmin WHERE admin_id IN (".$tmpId.")";		
+			$strSql = "update tbladmin set status='".$s."' WHERE admin_id IN (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->execQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: delUser()
+		function delIPUser($s,$tmpId)
+		{
+			//$strSql = "DELETE FROM tbladmin WHERE admin_id IN (".$tmpId.")";	
+			if($_SESSION['uid']=='1'){	
+			$strSql = "update tbladmin set iprestrict='".$s."' WHERE admin_id IN (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->execQuery($strSql);
+			
+			return $bolStatus;
+			}
+			else return false;
+		}	//	End: delUser()
+
+		/**
+			Purpose:	Chack the availablity of the username. Return true/false on not available/available.
+		*/
+		function isUsername($tmpEmail)
+		{
+			$strSql = "SELECT email FROM tbladmin WHERE email = '".$tmpEmail."'";		
+			$this->objDbCon->dbQuery($strSql);
+			$mixNumRows = $this->objDbCon->countRec;
+			return $mixNumRows;
+		}	//	End: isUsername()
+
+		/**
+			Purpose:	Create a dropdown for a user.
+		*/
+		function listUserDropDown()
+		{
+			$strSql = "SELECT id, email FROM tbladmin WHERE email <> '' ORDER BY email";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			
+			for($i = 1; $i <= $this->objDbCon->countRec; $i++)
+			{		
+				$objRsRow = $this->objDbCon->fetchRows();
+				echo '<option value="'.$objRsRow->id.'">'.$objRsRow->email.'</option>';
+			}
+			return $objRs;
+		}	//	End: listUserDropDown()
+  function getMemberbyEmail($tmpMemberId) // Functon to get information of any Member
+		{
+			$strSql = "SELECT * from tbladmin  where emailid = '".$tmpMemberId."'";	
+			//die($strSql);	
+			$objRs = $this->objDbCon->dbQuery($strSql);		
+			//$objRsRow = $this->objDbCon->fetchRows();
+			return $objRs;
+		}	//	End: getMember()
+		
+		/**
+			Purpose:	for internal use of the other classes.
+		*/
+		function isAlphabet($strChar)
+		{		
+			//$str_sel = "SELECT * FROM tbladmin WHERE user_type <> 'Builders' AND directory <> 'yes' AND username LIKE '".$strChar."%'";
+			$str_sel = "SELECT * FROM tbladmin WHERE  email LIKE '".$strChar."%'";
+			$this->objDbCon->dbQuery($str_sel);
+			if($this->objDbCon->countRec <= 0) {
+				return false;
+			}
+			else {
+				return true;
+			}
+		}	//	End: isAlphabet()
+
+	}
+?>

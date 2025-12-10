@@ -1,0 +1,363 @@
+<?php
+require_once $strSiteAbsPath."classes/common/database.php";
+require_once $strSiteAbsPath."classes/common/functions.php";
+class User { 
+var $objDbCon = null; // PEAR::DB pointer 
+var $failed = false; // failed login attempt 
+var $date; // current date GMT 
+var $id = 0; // the current user's id 
+var $intPages;
+
+	function User() 
+	{ 
+		$this->objDbCon = new Database();		
+		$this->objFunctions = new Functions();
+		//$this->db = $db; 
+	//	$this->date = $GLOBALS['date']; 
+		
+		if ($_SESSION['logged']) { 
+		//die("Abhi".$_SESSION['logged']);
+		$this->_checkSession(); 
+		} elseif (isset($_COOKIE['mtwebLogin']) ) { 
+		
+		$this->_checkRemembered($_COOKIE['mtwebLogin']); 
+		} 
+	} 
+	function _checkLogin($username, $password, $remember,$type) 
+	{ 
+		global $strAdminUname;
+		//die($username);
+		
+		if($username==$strAdminUname){
+		$strSql = "SELECT * FROM tbladmin WHERE " . 
+		"username = '".$username."' AND " . 
+		"password = '".md5($password)."' and status='1'";
+		$type='admin';
+		}
+		elseif($type=='brand')
+		{
+			$strSql = "SELECT * FROM tbl_vendor WHERE " . 
+		"email = '".$username."' AND " . 
+		"password = '".md5($password)."' and status='1'";
+		}
+		elseif($type=='cause')
+		{
+			$strSql = "SELECT * FROM tbl_cause WHERE " . 
+		"email = '".$username."' AND " . 
+		"password = '".md5($password)."' and status='1'";
+		}
+		elseif($type=='individual')
+		{
+			$strSql = "SELECT * FROM tbladmin WHERE " . 
+		"email = '".$username."' AND " . 
+		"password = '".md5($password)."' and status='1'";
+		$type='individual';
+		}
+		//if($username=='admin') 
+		//die($strSql);
+		$objRs = $this->objDbCon->dbQuery($strSql);
+		
+		if (mysqli_num_rows($objRs)>0 ) 
+		{ 
+		$result = $this->objDbCon->fetchRows();
+
+//die($strSql."  ".$result->password);
+
+			$this->_setSession($result, $remember,'',$type); 
+			
+			return true; 
+		} else 
+		{ 
+			$this->failed = true; 
+			$this->_logout(); 
+			return false; 
+		} 
+	}
+	
+	
+	
+	function confirmEmail($user) 
+	{ 
+		
+		if($user['brand']!='')
+		{
+			$code = $user['brand'];
+			$strSql = "SELECT * FROM tbl_vendor WHERE " . 
+		"email = '".$user['email']."'";
+		$type = 'brand';
+		}
+		elseif($user['cause']!='')
+		{
+			$code = $user['cause'];
+			$strSql = "SELECT * FROM tbl_cause WHERE " . 
+			"email = '".$user['email']."'";
+			$type='cause';
+		}
+		elseif($user['individual']!='')
+		{
+			$code = $user['individual'];
+			$strSql = "SELECT * FROM tbladmin WHERE " . 
+		"email = '".$user['email']."'";
+			$type='individual';
+		}
+		
+		//die($strSql);
+		
+		$objRs = $this->objDbCon->dbQuery($strSql);
+		
+		if (mysqli_num_rows($objRs)>0 ) 
+		{ $result = $this->objDbCon->fetchRows();
+		
+		//die(md5($result->confirmcode)."  abc  ".$code);
+		
+		
+			if(md5($result->confirmcode)==$code)
+			{
+				$this->_setSession($result, $remember,'',$type); 
+				return true;
+			}
+			else
+			{
+				$this->failed = true; 
+				$this->_logout(); 
+				return false; 
+			}
+			 
+		} else 
+		{ 
+			$this->failed = true; 
+			$this->_logout(); 
+			return false; 
+		} 
+	}
+	
+	
+	
+	function noinbox() 
+	{ 
+		if($_SESSION['usertype']=='admin') $_SESSION['mytype']='admin';
+		if($_SESSION['usertype']=='cc') $_SESSION['mytype']='cc';
+		
+	if($_SESSION['usertype']=='vendor'){
+		$_SESSION['mytype']='admin';
+		$cond .= " and vendorid='".$_SESSION['vendorid']."'";	
+	}
+
+		
+		
+		$strSql = "SELECT * FROM tblcomplaint WHERE usertype='".$_SESSION['mytype']."' and markasread='1' ".$cond;
+	//	die($strSql);
+		
+		$objRs = $this->objDbCon->dbQuery($strSql);
+		//$result = $this->objDbCon->fetchRows();
+		return mysqli_num_rows($objRs); 
+	}
+	function _logout() 
+	{
+		session_destroy();
+		session_unset();
+	}
+	function _setSession($values, $remember, $init = true,$type) 
+	{ 
+		if($type=='brand' || $type=='cause'){
+		$this->id = $values->vendor_id; 
+		$_SESSION['uid'] = $this->id;
+		$_SESSION['ustatus'] = $values->status;
+		$_SESSION['username'] = $values->email;
+		$_SESSION['vendorname'] = $values->company_name;
+		$_SESSION['wallet_balance'] = $values->wallet_balance;
+		$_SESSION['store'] = $values->retail_store;
+		$_SESSION['type'] = $type;
+		}
+		elseif($type=='individual'){
+		$this->id = $values->admin_id; 
+		$_SESSION['uid'] = $this->id;
+		$_SESSION['ustatus'] = $values->status;
+		$_SESSION['username'] = $values->email;
+		$_SESSION['vendorname'] = $values->company_name;
+		$_SESSION['wallet_balance'] = $values->wallet_balance;
+		$_SESSION['store'] = $values->retail_store;
+		$_SESSION['type'] = $type;
+		}
+		else{
+		$this->id = $values->admin_id; 
+		if($type=='individual'){
+			$_SESSION['uid'] = $this->id;
+			$_SESSION['ustatus'] = $values->status;
+			$_SESSION['username'] = $values->email;
+			$_SESSION['vendorname'] = $values->company_name;
+			$_SESSION['type'] = 'individual';
+		}
+		else
+		{
+			$_SESSION['uid'] = $this->id;
+		$_SESSION['iprestrict'] = $values->iprestrict;
+		$_SESSION['username'] = htmlspecialchars($values->username);
+		$_SESSION['type'] = 'admin';
+		}
+		
+		}
+		
+		$_SESSION['noinbox'] = $noinbox;
+		
+		$_SESSION['cookie'] = $values->cookie; 
+		$_SESSION['logged'] = true; 
+		
+		if ($remember) { 
+			$this->updateCookie($values->cookie, true); 
+		} 
+		if ($init) 
+		{ 
+			$ip = $_SERVER['REMOTE_ADDR']; 
+			$sql = "UPDATE tbladmin SET session = '".session_id()."', ip = '".$ip."' WHERE " . 
+			"admin_id = ".$this->id."";
+		//	die($sql);
+			$bolStatus = $this->objDbCon->updateQuery($sql);
+			
+			//$sql = "insert into tbliplogin (userid, username,ipaddress,poston) values('".$this->id."','".htmlspecialchars($values->username)."','".$ip."',now())";
+		//	die($sql);
+			//$bolStatus = $this->objDbCon->insertQuery($sql); 
+			
+		} 
+		//if($_SESSION['username']=='admin') die($_SESSION['username']);
+		
+	}
+	function updateCookie($cookie, $save) 
+	{ 
+		$_SESSION['cookie'] = $cookie;
+		if ($save) {
+		$cookie = serialize(array($_SESSION['username'], $cookie) ); 
+		setcookie('mtwebLogin', $cookie, time() + 31104000, '/'); 
+		} 
+		
+	}
+	function _checkRemembered($cookie) 
+	{ 
+		 
+		
+		$cookie1=$cookie;
+		list($username, $cookie) = @unserialize(stripslashes($cookie)); 
+		if($cookie=="")
+		$cookie=$cookie1;
+		//die($username);
+		if (!$username or !$cookie) return; 
+		$sql = "SELECT * FROM tbladmin WHERE " . 
+		"(username = '".$username."') AND (cookie = '".$cookie."')";
+		//die($sql); 
+		$objRs = $this->objDbCon->dbQuery($sql);
+		$result = $this->objDbCon->fetchRows();
+		if (mysqli_num_rows($objRs)>0 ) { 
+		$this->_setSession($result, true); 
+		} 
+	}
+	function _checkSession() { 
+		$username = $_SESSION['username']; 
+		$cookie = $_SESSION['cookie']; 
+		$ip =$_SERVER['REMOTE_ADDR']; 
+		$sql = "SELECT * FROM tbladmin WHERE " . 
+		"(username = '".$username."') AND (cookie = '".$cookie."') AND " . 
+		"(session = '".session_id()."') AND (ip = '".$ip."')"; 
+		$objRs = $this->objDbCon->dbQuery($sql);
+		$result = $this->objDbCon->fetchRows();
+		if (mysqli_num_rows($objRs)>0 ) { 
+		$this->_setSession($result, false, false); 
+		} else { 
+		$this->_logout(); 
+		} 
+	} 
+	function _signup($user) { 
+	global $strSiteUrl;
+	$cont="";
+		if($user['utype1']=='brand'){ $tblname='tbl_vendor'; $cont="<br><br>Thereafter, you will be able to manage campaigns against your allocated budget.";}
+		elseif($user['utype1']=='cause'){$tblname='tbl_cause';$cont=""; }
+		elseif($user['utype1']=='individual'){$tblname='tbladmin';$cont=""; }
+		
+		$sql = "SELECT * FROM ".$tblname." WHERE `email` = '".$user['username1']."'";
+		
+		//die($sql); 
+		$objRs = $this->objDbCon->dbQuery($sql);
+		if (mysqli_num_rows($objRs)==0 ) { 
+		
+		$confirmcode=$this->objFunctions->randCode(8);
+			$sql = "INSERT INTO ".$tblname." (`company_name`, `email`, `password`,`telephone`,`confirmcode`, `created_at`, `status`, `poston`) VALUES ('".$user['company_name']."', '".$user['username1']."', '".md5($user['password1'])."', '".$user['phoneno']."','".$confirmcode."',now(), '0', now())";
+		//	die($sql);
+			$objRs = $this->objDbCon->insertQuery($sql);
+			
+			$to = $user['username1'];
+$subject = 'Welcome to Sociocharge';
+$from = 'hemant@sociocharge.com';
+ 
+// To send HTML mail, the Content-type header must be set
+$headers  = 'MIME-Version: 1.0' . "\r\n";
+$headers .= 'Content-type: text/html; charset=iso-8859-1' . "\r\n";
+ 
+// Create email headers
+$headers .= 'From: '.$from."\r\n".
+    'Reply-To: '.$from."\r\n" .
+    'X-Mailer: PHP/' . phpversion();
+ 
+
+
+// Compose a simple HTML email message
+$message = '<html><body>';
+$message .= '<p>Hello,</p>';
+$message .= '<p>Happy to have you onboard.<br><br>Please verify account of your organization by clicking the below mentioned link.<br><br> <a href="'.$strSiteUrl.'admin/confirmemail.php?'.$user['utype1'].'='.md5($confirmcode).'&email='.$to.'">Click Here</a><br><br>As you verify, please add few more details on profile of your organization.<br><br>Once you add details, you will get confirmatory message from us within two working days.'.$cont.'</p><p><br>Thanks,<br><br>Hemant<br>Founder, Sociocharge.com</a></p>';
+$message .= '</body></html>';
+			mail($to, $subject, $message, $headers);
+			return true;
+		}
+		else
+		{
+		 return false;	
+		} 
+	} 
+	
+	function forgetpass($user) 
+	{ 
+		
+		if($user['utype2']=='brand') $tblname='tbl_vendor';
+		elseif($user['utype2']=='cause')$tblname='tbl_cause';
+		$sql = "SELECT * FROM ".$tblname." WHERE `email` = '".$user['username2']."' and status='1'";
+		//die($sql);
+		$objRs = $this->objDbCon->dbQuery($sql);
+		if (mysqli_num_rows($objRs)>0 ) { 
+
+		$result = $this->objDbCon->fetchRows();
+
+		$pass = $this->objFunctions->randCode(8);
+		$sql = "update ".$tblname." set password='".md5($pass)."' WHERE `email` = '".$user['username2']."' and status='1'";
+		$this->objDbCon->updateQuery($sql);
+
+			$to = $user['username2'];
+$subject = 'Your Password at Sociocharge';
+$from = 'hemant@sociocharge.com';
+ 
+// To send HTML mail, the Content-type header must be set
+$headers  = 'MIME-Version: 1.0' . "\r\n";
+$headers .= 'Content-type: text/html; charset=iso-8859-1' . "\r\n";
+ 
+// Create email headers
+$headers .= 'From: '.$from."\r\n".
+    'Reply-To: '.$from."\r\n" .
+    'X-Mailer: PHP/' . phpversion();
+ 
+// Compose a simple HTML email message
+$message = '<html><body>';
+$message .= '<p>Hello,</p>';
+$message .= '<p>
+We came to know that you forgot your password at Sociocharge.<br><br>
+Here is your new password.<br><br>
+Password : '.$pass.'<br><br>
+You can anytime change your password at the platform.</p><p><br>Thanks,<br>Team Sociocharge</p>';
+$message .= '</body></html>';
+			mail($to, $subject, $message, $headers);
+			return true;
+		} else 
+		{ 
+			$this->failed = true; 
+			$this->_logout(); 
+			return false; 
+		} 
+	}
+}
+?>

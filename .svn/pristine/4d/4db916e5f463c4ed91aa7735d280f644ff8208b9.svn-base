@@ -1,0 +1,343 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	/**
+		#	All classes start with capital letter.
+		#	Testimonial interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addTestimonial, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setTestimonial, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listTestimonial etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isTestimonial, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all database related issue of Member Management.
+	*/
+
+	class Category
+	{
+		var $objDbCon;	// For Connection
+		var $intPages;
+		
+		function Category()		//	Constructor.
+		{   				
+			$this->objDbCon = new Database();		
+		}	//	End: Constructor.
+
+		/**
+			Purpose:	List of all comments. Used in Member Management.
+		*/
+		function listCategorys()
+		{
+			//$strSql = "select c.*,u.name from tblcategory c left join tbluserreg u on c.postedby = u.id order by id desc";
+			$strSql = "select * from tblcategory where pid='0' order by id desc";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}	//	End: listCategory()
+function listPids()
+		{
+			//$strSql = "select c.*,u.name from tblcategory c left join tbluserreg u on c.postedby = u.id order by id desc";
+			$strSql = "select id,productid,relateid from tblstock where relateid!='' group by productid";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}	//	End: listCategory()
+function listProducts()
+		{
+			//$strSql = "select c.*,u.name from tblcategory c left join tbluserreg u on c.postedby = u.id order by id desc";
+			$strSql = "select * from tblproduct order by id desc";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}	//	End: listCategory()
+		function listSubCategorys($id)
+		{
+			//$strSql = "select c.*,u.name from tblcategory c left join tbluserreg u on c.postedby = u.id order by id desc";
+			$strSql = "select * from tblcategory where pid<>'0' order by id desc";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}	//	End: listCategory()
+		
+		
+		/**
+			Purpose:	Get information relCategory given comment using varible $tmpCategoryId.
+		*/
+		function getCategory($tmpCategoryId)
+		{
+			$strSql = "SELECT * from tblcategory WHERE  id = ".$tmpCategoryId;		
+			$objRs = $this->objDbCon->dbQuery($strSql);		
+			$objRsRow = $this->objDbCon->fetchRows();
+			return $objRsRow;
+		}	//	End: getCategory()
+
+function getPid($tmpCategoryId)
+		{
+			$strSql = "SELECT * from tblrelatepid WHERE  id = ".$tmpCategoryId;		
+			$objRs = $this->objDbCon->dbQuery($strSql);		
+			$objRsRow = $this->objDbCon->fetchRows();
+			return $objRsRow;
+		}	//	End: getCategory()
+
+function getProduct($tmpCategoryId)
+		{
+			$strSql = "SELECT * from tblproduct WHERE  id = ".$tmpCategoryId;		
+			$objRs = $this->objDbCon->dbQuery($strSql);		
+			$objRsRow = $this->objDbCon->fetchRows();
+			return $objRsRow;
+		}	//	End: getCategory()
+
+		function changeStatus($tmpId, $tmpStatus)
+		{
+			$strSql = "UPDATE tblcategory SET status = '".$tmpStatus."' WHERE id in (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: changeStatus()
+
+
+function changeStatusP($tmpId, $tmpStatus)
+		{
+			$strSql = "UPDATE tblproduct SET status = '".$tmpStatus."' WHERE id in (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: changeStatus()
+		
+		
+		/**
+			Purpose: Modify the comment information.	
+		*/
+		function setCategory($tmpQueryValue,$id='')
+		{
+			global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath;
+			$strSql = "UPDATE tblcategory SET 
+				category = '".addslashes($_REQUEST['category'])."', 
+				poston = now() WHERE id = ".$_REQUEST['id'];	
+			$bolStatus = $this->objDbCon->updateQuery($strSql);			
+			
+			return $bolStatus;
+		}	//	End: setCategory()
+
+function setPid($tmpQueryValue,$id='')
+		{
+			global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath;
+			$strSql = "UPDATE tblrelatepid SET 
+				pids = '".addslashes($_REQUEST['pid'])."' WHERE id = ".$_REQUEST['id'];	
+			$bolStatus = $this->objDbCon->updateQuery($strSql);			
+			
+			return $bolStatus;
+		}	//	End: setCategory()
+
+
+function setProduct($tmpQueryValue,$id='')
+		{
+			global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath;
+			$strSql = "UPDATE tblproduct SET 
+				product_name = '".addslashes($_REQUEST['category'])."', 
+				poston = now() WHERE id = ".$_REQUEST['id'];	
+			$bolStatus = $this->objDbCon->updateQuery($strSql);			
+			
+			return $bolStatus;
+		}	//	End: setCategory()
+
+		/**
+			Purpose:	database intraction function fot creation of a new comment.
+		*/
+		function addCategory($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				$strSql = "INSERT INTO tblcategory ( `category` ,`status`, `poston` ) VALUES ('".addslashes($_REQUEST['category'])."', '1', now())";		
+			
+				//print($strSql); die;
+				
+			$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+		}	//	End: addCategory()
+
+function addPid($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+
+				//$strSql = "INSERT INTO tblrelatepid ( `pids`) VALUES ('".addslashes($_REQUEST['pid'])."')";
+				$strSql = "UPDATE tblstock SET 
+				relateid = '".addslashes($_REQUEST['pid'])."' WHERE productid = ".$_REQUEST['mid'];
+				$this->objDbCon->updateQuery($strSql);
+				return true;
+		}	//	End: addCategory()
+
+function updateAll()
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				//$strSql = "INSERT INTO tblrelatepid ( `pids`) VALUES ('".addslashes($_REQUEST['pid'])."')";
+$objRs = $this->listPids();
+while($objRow=mysql_fetch_object($objRs)){
+				$strSql = "UPDATE tblstock SET 
+				relateid = '".$objRow->relateid."' WHERE productid = '".$objRow->productid."' and (relateid='' or relateid is null)";
+				$this->objDbCon->updateQuery($strSql);
+}
+				return true;
+		}	//	End: addCategory()
+
+function addProduct($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				$strSql = "INSERT INTO tblproduct ( `product_name` ,`status`, `poston` ) VALUES ('".addslashes($_REQUEST['category'])."', '1', now())";		
+			
+				//print($strSql); die;
+				
+			$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+		}	//	End: addCategory()
+
+
+			function setSubCategory($tmpQueryValue,$id='')
+		{
+			global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath;
+			$strSql = "UPDATE tblcategory SET 
+				category = '".addslashes($_REQUEST['subcategory'])."', 
+				pid = '".addslashes($_REQUEST['category'])."', 
+				poston = now() WHERE id = ".$_REQUEST['id'];	
+			$bolStatus = $this->objDbCon->updateQuery($strSql);			
+			
+			return $bolStatus;
+		}	//	End: setCategory()
+		
+		
+		function setVendor($tmpQueryValue,$id='')
+		{
+			global $strSiteAbsPath, $strSiteUrl, $strUploadAbsPath;
+			global $strUploadAbsPath;
+			
+			$target_dir = "vendorlogo/";
+			$target_file = $target_dir . basename($_FILES["vendorlogo"]["name"]);
+			$uploadOk = 1;
+			$imageFileType = pathinfo($target_file,PATHINFO_EXTENSION);
+			//die($imageFileType." ".$target_file);
+			// Check if image file is a actual image or fake image
+			if(isset($_POST["submit"])) {
+			    $check = getimagesize($_FILES["vendorlogo"]["tmp_name"]);
+			    if($check !== false) {
+			       // $msg = "File is an image - " . $check["mime"] . ".";
+			        $uploadOk = 1;
+			    } else {
+			       // $msg = "File is not an image.";
+			        $uploadOk = 0;
+			    }
+			}
+			
+			// Check if file already exists
+			if (file_exists($target_file)) {
+				$msg = "Sorry, file already exists.";
+				$uploadOk = 0;
+			}
+			// Check file size
+			if ($_FILES["vendorlogo"]["size"] > 500000) {
+				$msg = "Sorry, your file is too large.";
+				$uploadOk = 0;
+			}
+			// Allow certain file formats
+			if($imageFileType != "png") {
+				$msg = "Sorry, only PNG file is allowed.";
+				$uploadOk = 0;
+			}
+			// Check if $uploadOk is set to 0 by an error
+			if ($uploadOk == 0) {
+				$_SESSION['vendormsg'] = $msg;
+			// if everything is ok, try to upload file
+			} else {
+				if (move_uploaded_file($_FILES["vendorlogo"]["tmp_name"], $target_file)) {
+					$msg = "The file ". basename( $_FILES["vendorlogo"]["name"]). " has been uploaded.";
+				} else {
+					$msg = "Sorry, there was an error uploading your file.";
+				}
+			
+			$strSql = "UPDATE jdudropship_vendor SET 
+				vendorlogo = '".addslashes($_FILES["vendorlogo"]["name"])."', 
+				vendoraddress = '".addslashes($_REQUEST['vendoraddress'])."', 
+				poston = now() WHERE vendor_id = ".$_REQUEST['vid'];
+				die($strSql);	
+			$bolStatus = $this->objDbCon->updateQuery($strSql);	
+			$uploadOk=1;		
+			}
+			return $uploadOk;
+		}	//	End: setCategory()
+
+		function addSubCategory($tmpQueryValue)
+		{
+				global $strUploadAbsPath, $strUploadUrl;
+				$strSql = "INSERT INTO tblcategory ( `category` ,`pid`,`status`, `poston` ) VALUES ('".addslashes($_REQUEST['subcategory'])."','".addslashes($_REQUEST['category'])."', '1', now())";		
+			
+				//print($strSql); die;
+				
+			$this->objDbCon->insertQuery($strSql);
+			return $this->objDbCon->insertId;
+		}	//	End: addCategory()
+		
+		/**
+			Purpose:	Remove the comment record from the database.
+		*/
+		function delCategory($tmpId)
+		{
+			$strSql = "DELETE FROM tblcategory WHERE id IN (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->execQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: delCategory()
+function delPid($tmpId)
+		{
+			$strSql = "DELETE FROM tblrelatepid WHERE id IN (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->execQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: delCategory()
+
+function delProduct($tmpId)
+		{
+			$strSql = "DELETE FROM tblproduct WHERE id IN (".$tmpId.")";		
+			$bolStatus = $this->objDbCon->execQuery($strSql);
+			
+			return $bolStatus;
+		}	//	End: delCategory()
+
+		
+		/**
+			Purpose:	Create a dropdown for a comment.
+		*/
+		function listCategoryDropDown()
+		{
+			$strSql = "SELECT id, email FROM tblcategory WHERE email <> '' ORDER BY email";
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			
+			for($i = 1; $i <= $this->objDbCon->countRec; $i++)
+			{		
+				$objRsRow = $this->objDbCon->fetchRows();
+				echo '<option value="'.$objRsRow->id.'">'.$objRsRow->email.'</option>';
+			}
+			return $objRs;
+		}	//	End: listCategoryDropDown()
+
+		/**
+			Purpose:	for internal use of the other classes.
+		*/
+		function isAlphabet($strChar)
+		{		
+			//$str_sel = "SELECT * FROM tblcategory WHERE comment_type <> 'Builders' AND directory <> 'yes' AND commentname LIKE '".$strChar."%'";
+			$str_sel = "SELECT * FROM tblcategory WHERE  email LIKE '".$strChar."%'";
+			$this->objDbCon->dbQuery($str_sel);
+			if($this->objDbCon->countRec <= 0) {
+				return false;
+			}
+			else {
+				return true;
+			}
+		}	//	End: isAlphabet()
+
+	}
+?>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <title>Sociocharge: Global Impact Network, Sustainable Development Goals (SDGs)</title>
+
+    <!-- Bootstrap -->
+    <link href="https://fonts.googleapis.com/css?family=Gelasio:400,400i,500,500i,600,600i,700,700i&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body{margin:0;padding:0;font-family: 'Gelasio', serif;}
+        header{background-color:#33cc00; position: sticky; top: 0; z-index:2;}
+        header .header{display: flex; justify-content: space-between; padding:15px 0;}
+        header .header>div{width:100%;}
+        header .header>div.contact_us{display: flex; justify-content: flex-end;}
+        header .header .contact_us a{color:#fff;font-size:1.3em;border:1px solid #fff;display: inline-block; padding:10px 35px; border-radius:45px;transition: all 0.2s; text-decoration: none;}
+        header .header .contact_us a:hover{background-color: white;color:#33cc00;}
+        .main_banner_main{background-color:#33cc00;}
+        .main_banner{color: white;}
+        .main_banner div.tag_line{text-align: center;  padding-bottom:50px;}
+        .main_banner div.tag_line h1{font-size:3.8em;line-height:0.6em;font-weight:700;}
+        .main_banner div.tag_line h2{font-size:2.2em; line-height:1.2em;font-style: italic;}
+        .main_banner div.graphic{margin:0 auto;}
+        .main_banner div.graphic div#geo-globe canvas {max-width: 100%;margin: 0 auto 0;display: block;}
+        .link_button{margin-top:25px;}
+        .link_button li a{color:#fff;font-size:1.3em;border:1px solid #fff;display: inline-block; padding:12px 35px; border-radius:45px;transition: all 0.2s;}
+        .link_button li a:hover{text-decoration: none;background-color: white;color:#33cc00;}
+        .info_bg{background-color:#eafae5; padding:50px 0;}
+        .info_bg h2{font-size:3.5em;font-weight:700;position: relative; display: inline-block;color:#777;}
+        .info_bg h2::before{position:absolute;height:10px;background-color:rgba(51, 204, 0, 0.2);bottom:10px; content:""; width: 100%; z-index:-1;}
+        .info_bg h5{font-size:1.6em;line-height:1.6em; font-style: italic;color:#777;}
+        .solution_type{padding:100px 0 50px;display: flex;}
+        .solution_type.noSpaceTop{padding-top:0;}
+        .solution_type>div{display: flex; align-items: center; padding:0 20px; width:100%;}
+        .solution_type>div h6{font-size:1.3em;font-style: italic; line-height:1.6em; color: #777;}
+        .solution_type>div.typo_font{display: flex;color:#777;}
+        .solution_type>div.typo_font big{font-size:6em;font-weight:900; padding-right:10px;}
+        .solution_type>div.typo_font p{font-size:2.6em;font-weight:900; line-height:0.8em;}
+        .solution_type>div.typo_font p small{font-size:0.8em;font-weight:900;}
+        .solution{padding:50px 0 0;}
+        .solution.spaceBottom{padding-bottom:50px;}
+        .solution.noSpaceBottom{padding-bottom:0;}
+        .solution h2{font-size:3.5em;font-weight:700; display: inline-block; position: relative; z-index: 1;color:#777;}        
+        .solution h2::before{position:absolute;height:10px;background-color:#dcf1da;bottom:10px; content:""; width: 100%; z-index:-1;}
+        .solution h3{font-size:3em;font-weight:600; font-style: italic; margin-bottom:25px;color:#777;}
+        .solution h3.normal{font-style: normal;font-size:1.6em; line-height:1.5em; margin-top:0;margin-bottom:15px;}
+        .solution h4{font-size:1.5em;font-weight:500; font-style: italic;color:#777;}
+        .solution p{font-size:1.2em;font-weight:400; font-style: italic; line-height:1.8em; color:#777;}
+        .global_number{display: flex; margin-top:30px; margin-bottom:30px;}
+        .global_number>div{width:100%;padding:0 8px;}
+        .global_number>div span{font-size:3em; font-weight:700; display: block; color:#33cc00;}
+        .global_number>div p{line-height:1.3em;font-size:1.1em;}
+        .global_number_link{padding:30px 0 0;}
+        .global_number_link .btn{font-size:1.3em;display: inline-block; padding:12px 35px; border-radius:45px;transition: all 0.2s;}
+        .global_number_link .btn_join{color:#33cc00;border:1px solid #33cc00;}
+        .global_number_link .btn_join:hover{background-color:#33cc00;color: white;}
+        .global_number_link .btn_contact{color:#777;border:1px solid #ddd;}
+        .global_number_link .btn_contact:hover{background-color:#777;color: white;}
+        footer{background-color:#eafae5; padding:40px 0;}
+        footer p{font-size:1em; color:#777; margin-bottom:0;}
+        footer .social_share li a i{display: inline-block; width:30px; height: 30px; background-image: url(img/social_share_icon.png); background-size: 100%; border-radius:2px;}
+        footer .social_share li a i.facebook{background-position:0 0;}
+        footer .social_share li a i.twitter{background-position:0 -30px;}
+        footer .social_share li a i.linkedin{background-position:0 -60px;}
+        @media screen and (max-width:411px) {
+            header .header{padding:10px 15px;}
+            header .header .contact_us a{padding:8px 25px; font-size:1.1em;}
+            .main_banner{flex-wrap: wrap;padding-bottom:20px;}
+            .main_banner div.tag_line,.main_banner div.graphic{width:100%;}
+            .main_banner div.graphic #geo-globe,.main_banner div.graphic #geo-globe canvas{height:300px!important;}
+            .main_banner div.graphic{order:1;}
+            .main_banner div.tag_line{order:2;padding-bottom: 20px;}
+            .main_banner div.tag_line h1{font-size:1.9em;line-height:0.8em;margin-top:0;}
+            .main_banner div.tag_line h2{font-size:1.3em;line-height:1.4em;margin-top:0;}
+            .link_button{margin-top:15px;}
+            .link_button li,.link_button li a{display: block; text-align: center;padding:8px 25px;font-size:1.06em;}
+            .info_bg h2{font-size:2.5em;}
+            .info_bg h5{font-size:1.1em;}
+            .solution_type,.global_number{flex-wrap: wrap;}
+            .solution{padding:15px;}
+            .solution h2{font-size:2.6em;}
+            .solution h2::before{height:5px;width:80%;left:10%;}
+            .solution h3{font-size:2.5em;}
+            .solution h3.normal{font-size:1.4em;line-height:1.3em;}
+            .solution h4{font-size:1.3em;}
+            .solution p{font-size: 1.1em; line-height:1.4em;}
+            .solution_type>div h6{margin-top:25px;}
+            .solution_type>div.typo_font big{line-height:1em;}
+            .solution_type>div.typo_font p{font-size:2em;}
+            .global_number>div span.hidden_m{font-size:1em;}
+            .global_number_link .btn{padding:8px 20px; margin-bottom:15px; font-size:1em;}
+            
+        }
+    </style>
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+  </head>
+  <body>
+    <header>
+        <div class="container header">
+            <div class="logo"><img src="img/sociocharge_logo.png" class="hidden-xs"><img src="img/mobile_logo.svg" class="hidden-sm hidden-md hidden-lg"></div>
+            <div class="contact_us"><a href="#">Contact Us</a></div>
+        </div>
+    </header>
+    <div class="main_banner_main">
+        <div class="container main_banner">
+            <div class="graphic">
+                <div id="geo-globe">
+                    <canvas id="canvas"></canvas>
+                </div>
+            </div>
+            <div class="tag_line">
+                <h1>Global Impact Network</h1>
+                <h2>of purpose driven people, businesses and social organisations for greater positive change.</h2>
+                <ul class="link_button list-inline">
+                    <li><a href="#">Join as an Individual</a></li>
+                    <li><a href="#">Join as an Organisation</a></li>
+                </ul>
+            </div>            
+        </div>
+    </div>
+    <div class="container-fluid info_bg">
+        <div class="container text-center">
+            <h2 data-aos="fade-up" data-aos-duration="1000">THE NEED</h2>
+            <h5 data-aos="fade-up" data-aos-duration="1500">Pressing social & environmental challenges can not be solved by any one stakeholder.<br>
+                We need collaborative actions to acceelerate the positive change. Dedicated global impact network can help each stakeholder collaborate with other stakeholders to facilitate speedy,meaningful,sustainable positive change & speedy attainment of Global Goals</h5>
+        </div>
+    </div>
+    <div class="container solution nospace text-center">
+        <h2 data-aos="fade-up" data-aos-duration="1000">Global Goals</h2>
+    </div>
+    <div class="container solution_type noSpaceTop">
+        <div class="col" data-aos="fade-up" data-aos-duration="1000">
+            <img src="img/SDGs_logos.png" class="img-responsive">
+        </div>
+        <div class="col text-center" data-aos="fade-up" data-aos-duration="1500">
+            <h6>SDGs are the good guiding directions to align the global market & social forces</h6>
+        </div>
+        <div class="col typo_font" data-aos="fade-up" data-aos-duration="2000">
+            <big>$12</big>
+            <p>Trillion <br><small>Opportunity</small></p>
+        </div>
+    </div>
+    <div class="container solution text-center">
+        <h2 data-aos="fade-up" data-aos-duration="1000">THE SOLUTION</h2>
+        <h4 data-aos="fade-up" data-aos-duration="1500">Enable conditions for aligned market & social forces for accelerated positive change</h4>
+    </div>
+    <div class="container solution text-center">
+        <h3 data-aos="fade-up" data-aos-duration="2000">Individuals</h3>
+        <p class="col-md-10 col-md-offset-1" data-aos="fade-up" data-aos-duration="2500">Individuals united around shared values & aspirations can be the biggest force of change.</p>
+        <p class="col-md-10 col-md-offset-1" data-aos="fade-up" data-aos-duration="2500">As consumers, Individuals can trigger change by buying from comapnies that are socially conscious, follow sustainable business preactices and behave ethically in their business operations.</p>
+        <p class="col-md-10 col-md-offset-1" data-aos="fade-up" data-aos-duration="2500">Individuals can leverage their knowledges, expetise and experience to help in inspire others in sustainable ways.</p>
+        <p class="col-md-10 col-md-offset-1" data-aos="fade-up" data-aos-duration="2500">Sociocharge as a platform helps bring companies with purpose closer to you. Those who beleive in solving the social & environmental challenges through entrepreneurial actions can leverage their knowledge, expertiese and ideas by engaging in Impact Lab as a mentor, an expert, an investor or an entrepreneur.</p>
+        <ul class="global_number_link list-inline">
+            <li><a href="#" class="btn btn_join" data-aos="fade-up" data-aos-duration="3000">Join as an Individual and find more</a></li>
+        </ul>
+    </div>
+    <div class="container solution text-center">
+        <h3 data-aos="fade-up" data-aos-duration="1000">Businesses</h3>
+        <h3 class="normal col-md-8 col-md-offset-2" data-aos="fade-up" data-aos-duration="1000">Investors, Employees and Customers expect brands to do more than earning profits, and take a stand on issues they care about. </h3>
+        <div class="clearfix"></div>       
+        <div class="global_number">
+            <div class="col" data-aos="fade-up" data-aos-duration="1000">
+                <span>81%</span>
+                <p>Millennials globally are willing to spend more on products from sustainable brands</p>
+            </div>
+            <div class="col" data-aos="fade-up" data-aos-duration="1500">
+                <span>90%</span>
+                <p>Millennia's globally would switch the brand to one associated with a cause </p>
+            </div>
+            <div class="col" data-aos="fade-up" data-aos-duration="2000">
+                <span>88%</span>
+                <p>Global consumers want companies to tell them about their stand on social & environmental issues </p>
+            </div>
+            <div class="col" data-aos="fade-up" data-aos-duration="2500">
+                <span>72%</span>
+                <p>Global consumers believe that their purchase make moderate to significant impact</p>
+            </div>
+            <!-- <div class="col text-right" data-aos="fade-up" data-aos-duration="3000">
+                <span class="hidden_m">&nbsp;</span>
+                <small >* Nielsen corporate sustainotelity report, 2015 Study done at Hass school of thoiness at Berketey, Caefornia </small>
+            </div> -->
+        </div>
+        <p class="text-right" data-aos="fade-up" data-aos-duration="2500"><small >* Nielsen corporate sustainotelity report, 2015 Study done at Hass school of thoiness at Berketey, Caefornia</small></p>
+        <ul class="global_number_link list-inline">
+            <li><a href="#" class="btn btn_join" data-aos="fade-up" data-aos-duration="3000">Join as a Business</a></li>
+            <li><a href="#" class="btn btn_contact" data-aos="fade-up" data-aos-duration="3000">Contact us for #ImpactInsights2020</a></li>
+        </ul>
+    </div>
+    <div class="container solution spaceBottom text-center">
+        <h3 data-aos="fade-up" data-aos-duration="1000">NGOs</h3>
+        <p data-aos="fade-up" data-aos-duration="1500">Non Govenrmental Organisations play a critical role in addressing social & environmental challenges.<br>
+            Technology can help connect NGOs with corporates and people who have shared social committments.<br>
+            Sociocharge platform helps NGOs open up addional funding channels, amplify visibility and enable ecosystem level support for capacity building.</p>
+        <ul class="global_number_link list-inline" data-aos="fade-up" data-aos-duration="2000">
+            <li><a href="#" class="btn btn_join">Join as an NGO</a></li>
+        </ul>
+    </div>
+    <footer>
+        <div class="container text-center">
+            <ul class="list-inline social_share">
+                <li><a href=""><i class="icon facebook"></i></a></li>
+                <li><a href=""><i class="icon twitter"></i></a></li>
+                <li><a href=""><i class="icon linkedin"></i></a></li>
+            </ul>
+            <p>Copyrights ©sociocharge 2020</p>
+        </div>
+    </footer>
+    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="js/TweenMax.min.js"></script>
+    <script src="js/TweenMax_custom.js"></script>
+    <script src="js/aos.js"></script>
+    <!-- Include all compiled plugins (below), or include individual files as needed -->
+    <script>
+    // AOS start
+    AOS.init();
+    // AOS end
+    </script>
+  </body>
+</html>

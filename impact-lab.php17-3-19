@@ -1,0 +1,220 @@
+<?php
+include("conf.php");
+require_once $strSiteAbsPath."classes/main/users.php";
+require_once $strSiteAbsPath."classes/main/ui_users.php";
+$objUsers = new AllUsers();
+$objUiUsers = new UiUsers();
+
+
+$metatitle='Leadership Impact Workshops for Mentoring, Financing & Idea Validation';
+$metakeyword='Leadership Impact Workshops, Impact workshop, impact workshop for youth';
+$metadesc='Impact lab helps to promote social entrepreneurship by helping young working generation align their passion and channelize their talent in right direction, this will result in them contributing to the society and bridge the gap that exists in society.';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<?php include("head.php")?>
+<body>
+<?php include("header.php")?>
+<?php /*include("header_new.php")*/?>
+<section class="sub-header auto">
+    <div class="container-fluid sub-header-opicity p-t-15">
+        <div class="row">
+            <div class="container">
+                <ul class="list-inline inner-breadcrumb text-white breadcrumb m-b-5 p-0">
+                    <li><a href="<?=$strSiteUrl?>">Sociocharge</a></li>
+                    <li>Impact Lab</li>
+                </ul>
+                <h3 class="text-white m-t-0 m-b-5">Impact Lab</h3>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="col-lg-12 tabs-iconbox">
+    <div class="row tab-header">
+        <div class="container">
+            <div class="row">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="impact-lab.php">About</a></li>
+                    <li role="presentation"><a href="mentors.php">Mentors</a></li>
+                    <li role="presentation"><a href="experts.php">Experts</a></li>
+                    <li role="presentation"><a href="resources.php">Resources</a></li>
+                    <li role="presentation"><a href="labs.php">Labs</a></li>
+                    <li role="presentation"><a href="projects.php">Projects</a></li>
+                    <li role="presentation"><a href="investors.php">Investors</a></li>
+                    <li role="presentation"><a href="incubators.php">Incubators</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>    
+    <div class="tab-container">
+        <div role="tabpanel" class="tab-pane p-t-30 active">
+            <div class="container e-s-info m-t-20 m-b-20 p-b-20">
+                <h4 class="text-center sub-heading em line-top"><strong>"No Idea of impact in the world should suffer due to lack of guidance, support and funding"</strong></h4>
+                <h5 class="text-center sub-heading em">"It is cloud (pre) incubation program for impact ideas coming out through students studying in colleges or through independent individuals.  We nurture these ideas with the help of network of well qualified mentors, experts & professionals. Once ideas are matured, we help them connect with right Incubators,Accelerators, and/or Impact investors for further growth."</h5>
+            </div>
+            <!--<div class="container">
+                <div class="col-md-12 m-b-20 m-no-space">
+                <p class="m-text-center">Intervention before joining workforce</p>
+                <div class="col-md-12 brand-block m-space1 m-no-space">
+                    <figure class="text-center h4 m-b-0 m-t-0 bold-font text-green p-lab">Why</figure>
+                    <p class="p-b-10 p-t-10 m-b-0 info info-p-lab">Many people struggle to Identify their purpose in life and are unable to channelize their talent in right direction. Purpose driven people always make significant contribution to the society. 2/3rd of people end up doing work that they don't enjoy to do. We intend to help people, specifically those who are about to enter in to workforce, Identify, align and execute their purpose. Social Entrepreneurship is an integral part of this.</p>
+                </div>
+                <div class="col-md-12 brand-block m-space1 m-no-space">
+                    <figure class="text-center h4 m-b-0 m-t-0 bold-font text-green p-lab">How</figure>
+                    <p class="p-b-10 p-t-10 m-b-0 info info-p-lab">Reach out to each college/university and engage with students to help them align their passion, caliber and resource engine. Encourage students to come forward and build organizations under purpose economy. Social enterprises and/or conscious capitalism have tremendous potential to bridge the gaps.</p>
+                </div>
+                <div class="col-md-12 brand-block m-space1 m-no-space">
+                    <figure class="text-center h4 m-b-0 m-t-0 bold-font text-green p-lab">What</figure>
+                    <p class="p-b-10 p-t-10 m-b-0 info info-p-lab">Social Entrepreneurship Lab comprises of strong network of aspiring Social Entrepreneurs, Mentors, Experts, Impact Investors, Colleges, Universities and leverage this network to support Social Entrepreneurs across the word so that they can build thriving purpose driven Social Enterprises.</p>
+                </div>
+            </div>
+            </div>-->
+            <div class="row">
+                <div class="col-md-12 p-b-30 p-t-50 light-grey-bg">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <ul class="list-unstyled sel-info right-t">
+                                    <li>Talent is everywhere</li>
+                                    <li>People want to learn</li>
+                                    <li>People want to make change</li>
+                                    <li>People are willing to come forward</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6 text-center">
+                                <img src="img/sdg.svg" class="img-resposive">
+                                <h4 class="medium-font text-green m-t-20">Sustainable Development Goals(SDGs)</h4>
+                            </div>
+                            <div class="col-md-3">
+                                <ul class="list-unstyled sel-info left-t">
+                                    <li>Learning & orientation</li>
+                                    <li>Access to well qualified mentors</li>
+                                    <li>Access to subject experts</li>
+                                    <li>Network of incubators</li>
+                                    <li>Network of impact investors</li>
+                                    <li>Learning from existing social entrepreneurs</li>
+                                    <li>Learn more about initiatives from Governments</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h3 class="text-center p-b-15 m-t-30 heading-style m-b-50"><strong>Program Structure</strong></h3>
+                        <div class="help-build causes-list">
+                            <div class="pdce-col causes text-center m-5 m-b-40">
+                                <div class="icon-div"><span>1</span></div>
+                                <div class="causes-name m-b-15">Impact workshops</div>
+                                <p>
+                                    Impact workshops in campus<br>
+                                    Enable Social Entrepreneurship cell in campus<br>
+                                    Life time membership under SEL<br>
+                                    Certificate of participation<br>
+                                    Career guidance
+                                </p>
+                            </div>
+                            <div class="pdce-col causes text-center m-5 m-b-40">
+                                <div class="icon-div"><span>2</span></div>
+                                <div class="causes-name m-b-15">Mentoring</div>
+                                <p>Two projects per campus</p>
+                                <p>Support Identify Opportunity</p>
+                                <ul class="list-unstyled">
+                                    <li>Help shaping business model</li>
+                                    <li>Help building team</li>
+                                    <li>Network support - Experts | Mentors | Investors</li>
+                                </ul>
+                            </div>
+                            <div class="pdce-col causes text-center m-5 m-b-40">
+                                <div class="icon-div"><span>3</span></div>
+                                <div class="causes-name m-b-15">Idea-Market fit</div>
+                                <p>
+                                    Help idea validation<br>
+                                    Help defining success matrices<br>
+                                    Re-adjustment on Business model<br>
+                                    Help conducting pilot
+                                </p>
+                            </div>
+                            <div class="pdce-col causes text-center m-5 m-b-40">
+                                <div class="icon-div"><span>4</span></div>
+                                <div class="causes-name m-b-15">Financing</div>
+                                <p>Help arranging the seed Capital/Series A form external Sources<br>or<br>Financing from Sociocharge</p>
+                            </div>
+                            <div class="pdce-col causes text-center m-5 m-b-40">
+                                <div class="icon-div"><span>5</span></div>
+                                <div class="causes-name m-b-15">Scaling the enterprise</div>
+                                <p>Help navigating the challenges of scaling</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="clearfix"></div>
+<section class="query-form">
+    <div class="container text-white">
+        <h2 class="text-center m-b-20">For any query, please get in touch</h2>
+        <!--<h5 class="s-heading text-center p-b-20">Causes that need our attention, explore to know more</h5>-->
+        <p class="text-center"><button type="button" class="ct-btn" data-toggle="modal" data-target="#contactUs">Contact Us</button></p>
+    </div>
+</section>
+<!--<section class="testimonial-bg">
+    <div class="container">
+        <div id="testi-control" class="carousel slide" data-ride="carousel">
+             Indicators 
+            <ol class="carousel-indicators">
+                <li data-target="#testi-control" data-slide-to="0" class="active"></li>
+                <li data-target="#testi-control" data-slide-to="1"></li>
+                <li data-target="#testi-control" data-slide-to="2"></li>
+            </ol>
+
+             Wrapper for slides 
+            <div class="carousel-inner" role="listbox">
+                <div class="item active">
+                    <div class="col-lg-8 col-lg-offset-2 text-center testimonial text-white">
+                        <i class="icon i-quote m-b-20"></i>
+                        <div class="name text-uppercase"><strong>sam jones</strong></div>
+                        <div class="post-name m-b-20"><small>Director</small></div>
+                        <p class="quote">Corem ipsum dolor sit amet consecter adipsicing elit sed usm tempor incididunt  aret dolore magna aliqua dolor quis nostru alexercitation ulamco laborisa tempor sed bceaoan lorem ipsum dolor comoda sit amet ipsum dolor consecteuter lorem dolor sit amet consectetur adipisicing elit sed eiusmod tempor incididunt labore.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="col-lg-8 col-lg-offset-2 text-center testimonial text-white">
+                        <i class="icon i-quote m-b-20"></i>
+                        <div class="name text-uppercase"><strong>sam jones</strong></div>
+                        <div class="post-name m-b-20"><small>Director</small></div>
+                        <p class="quote">Corem ipsum dolor sit amet consecter adipsicing elit sed usm tempor incididunt  aret dolore magna aliqua dolor quis nostru alexercitation ulamco laborisa tempor sed bceaoan lorem ipsum dolor comoda sit amet ipsum dolor consecteuter lorem dolor sit amet consectetur adipisicing elit sed eiusmod tempor incididunt labore.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="col-lg-8 col-lg-offset-2 text-center testimonial text-white">
+                        <i class="icon i-quote m-b-20"></i>
+                        <div class="name text-uppercase"><strong>sam jones</strong></div>
+                        <div class="post-name m-b-20"><small>Director</small></div>
+                        <p class="quote">Corem ipsum dolor sit amet consecter adipsicing elit sed usm tempor incididunt  aret dolore magna aliqua dolor quis nostru alexercitation ulamco laborisa tempor sed bceaoan lorem ipsum dolor comoda sit amet ipsum dolor consecteuter lorem dolor sit amet consectetur adipisicing elit sed eiusmod tempor incididunt labore.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>-->
+<?php include("footer.php")?>
+<script>
+$(document).ready(function() {
+    $(".tabs-menu a").click(function(event) {
+        event.preventDefault();
+        $(this).parent().addClass("active");
+        $(this).parent().siblings().removeClass("active");
+        var tab = $(this).attr("href");
+        $(".tab-content").not(tab).css("display", "none");
+        $(tab).fadeIn();
+        //$(".tree").hide();
+    });
+});
+</script>
+</body>
+</html>

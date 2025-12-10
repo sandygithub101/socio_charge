@@ -1,0 +1,27 @@
+<?php 
+	require_once "../conf.php";
+	
+	require_once $strSiteAbsPath."classes/common/message.php";
+	require_once $strSiteAbsPath."classes/admin/login.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	$objLogin = new User();
+	if($_REQUEST['email']!='' && ($_REQUEST['brand']!='' || $_REQUEST['cause']!='' || $_REQUEST['individual']!='')) 
+	{
+	
+		$bol = $objLogin->confirmEmail($_REQUEST);
+		if($_REQUEST['brand']!=''){
+			header("Location: vendor.php?id=".$_SESSION['uid']);
+		}
+		elseif($_REQUEST['cause']!=''){
+			header("Location: cause.php?id=".$_SESSION['uid']);
+		}
+		elseif($_REQUEST['individual']!=''){
+			header("Location: addmember.php?id=".$_SESSION['uid']);
+		}
+		else
+		{
+			$msg = "Your email has not been confirmed yet";
+			header("Location: index.php?table=2");
+		}
+	}
+?>

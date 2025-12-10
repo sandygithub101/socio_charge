@@ -1,0 +1,100 @@
+$(document).ready(function() {
+    /*counter*/
+    $('.counter').each(function () {
+        $(this).prop('Counter',0).animate({
+            Counter: $(this).text()
+        }, {
+            duration: 4000,
+            easing: 'swing',
+            step: function (now) {
+                $(this).text(Math.ceil(now));
+            }
+        });
+    });
+    /*carousel*/
+    $('.owl-carousel').owlCarousel({
+        loop: true,
+        margin: 10,
+        responsiveClass: true,
+        responsive: {
+            0: {
+                items: 1,
+                loop: false,
+                nav: true
+            },
+            500: {
+                items: 2,
+                loop: false,
+                nav: true
+            },
+            750: {
+                items: 3,
+                loop: false,
+                nav: true,
+                margin: 20
+            },
+            1000: {
+                items: 4,
+                nav: true,
+                loop: false,
+                margin: 20
+            }
+        }
+    });
+    /*forgot password*/
+    $("#forgot-password").click(function(){
+        $("#password-div").hide();
+        $("#forgot").show();
+        $("#set-password").show();
+    });
+    $(".login-action").click(function(){
+        $(".register-modal").hide();
+        $(".login-modal").show();
+    });
+    $(".register-action").click(function(){
+        $(".login-modal").hide();
+        $(".register-modal").show();
+    });
+    /*header sticky*/
+    $(window).scroll(function() {
+        if ($(this).scrollTop() > 1){
+            $('header').addClass("sticky");
+        }
+        else{
+            $('header').removeClass("sticky");
+        }
+    });
+
+    // Video popup Gets the video src from the data-src on each button
+    var $videoSrc;
+    $('.video-btn').click(function() {
+        $videoSrc = $(this).data( "src" );    });
+    console.log($videoSrc);
+    // when the modal is opened autoplay it
+    $('#videoModal').on('shown.bs.modal', function (e) {
+        // set the video src to autoplay and not to show related video. Youtube related video is like a box of chocolates... you never know what you're gonna get
+        $("#video").attr('src',$videoSrc + "?rel=0&amp;showinfo=0&amp;modestbranding=1&amp;autoplay=1" );
+    });
+    // stop playing the youtube video when I close the modal
+    $('#videoModal').on('hide.bs.modal', function (e) {
+        // a poor man's stop video
+        $("#video").attr('src',$videoSrc);
+    })
+    /*affix sidebar*/
+    $('[data-spy="affix"]').each(function(){
+        var el = $(this);
+        var resizeFn = function(){
+            el.css('width', el.parent().width());
+        }
+
+        resizeFn();
+        $(window).resize(resizeFn);
+    });
+    /*Apply Code*/
+    $("#apply-code").click(function(){
+        $(".validate-code").show();
+    });
+    $(".close-popup").click(function(){
+        $(".validate-code").hide();
+    });
+});

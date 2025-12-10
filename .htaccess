@@ -1,0 +1,63 @@
+<Files .htaccess>
+order allow,deny
+deny from all
+</Files>
+
+RewriteCond %{HTTPS} on
+RewriteCond %{HTTP_HOST} !^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [R=301,L]
+
+DirectoryIndex index.php
+Options +FollowSymLinks
+Options -Multiviews
+ErrorDocument 404 /404.php
+RewriteEngine On
+RewriteBase /
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+#Redirect 301 https://www.sociocharge.com/index.php https://www.sociocharge.com/
+Redirect 301 /index_new.php /
+php_value error_reporting 30719
+
+php_flag log_errors on
+
+php_value error_log /var/www/html-new/socio-new/php_error.log
+
+#RewriteRule ^index_new\.php$ https://www.sociocharge.com/ [R=301,L]
+#RewriteRule  index_new.php  index.php
+RewriteRule  causes  causes.php
+RewriteRule  cause/cause-(.*)$  causes.php?cid=$1
+RewriteRule  brands/(.*)$  brands.php?cid=$1
+RewriteRule  ^brands  brands.php
+RewriteRule  ^impact-lab  impact-lab.php
+
+RewriteRule  initiatives  listinitiative.php
+RewriteRule  initiative/(.*)-([0-9]*)$  initiativedetail.php?pid=$2
+
+RewriteRule  explore-challenges  listchallenge.php
+RewriteRule  challenge/(.*)-([0-9]*)$  challengedetail.php?pid=$2
+
+RewriteRule  campaigns/(.*)-([0-9]*)$  campaign.php?cid=$2
+
+RewriteRule  causestest/(.*)$  causestest.php?cid=$1
+
+RewriteRule  code/(.*).php$  step2.php?code=$1
+RewriteRule  product/(.*)-([0-9]*)$  product_feed.php?id=$2
+RewriteRule  socio/(.*)-([0-9]*)$  step4.php?cid=$2
+RewriteRule  code/(.*)-([0-9]*)$  causes-detail.php?cid=$2&acode=1
+RewriteRule  cause/(.*)-([0-9]*)-([0-9]*)$  causes-detail.php?cid=$2&pid=$3
+RewriteRule  brand/(.*)-([0-9]*)$  brand-detail.php?pid=$2
+
+RewriteRule  csr/(.*)-([0-9]*)$  csr-detail.php?cid=$2
+
+RewriteRule  profile/(.*)-([0-9]*)$  profile.php?uid=$2
+
+RewriteRule  enterprise-solution.php  for-brands.php [R=301,L]
+#RewriteRule  (.*)/(.*)$  listing.php?type=$1&sid=$2&lang=hindi
+
+
+
+#######################################################################
+
+

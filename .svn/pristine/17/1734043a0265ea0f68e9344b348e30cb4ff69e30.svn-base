@@ -1,0 +1,60 @@
+/*Banner Widget*/
+.banner-widget .date-time{font-size: 14px; text-align: right;}
+.banner-widget .date-time .icon{width: 12px; height: 12px; position: relative; top: -1px;}
+.banner-widget .date-time span{background-color:rgba(0, 0, 0, 0.10); border-radius: 2px; display: inline-block; padding:2px 5px 1px; font-size: 12px; margin-left: 5px; position: relative; top: -1px;}
+.counter-widget{width: 33.33%;float: left; padding: 0 15px;}
+.counter-widget:first-child{width:100%;margin-bottom: 15px;}
+.counter-widget .icon{width:70px; height:70px;}
+.counter-widget .icon.i-causes-benefited{width:76px;}
+.counter-widget .counter{font-size:48px; color: white; font-weight:800; line-height: 40px;}
+.counter-widget p{font-size:18px; color: white; font-weight:600;}
+.note-info{background-color:rgba(0, 0, 0, 0.05);}
+.note-info p{font-weight:600; font-size: 12px; color:rgba(255, 255, 255, 0.8); text-align: right; margin-bottom: 0; line-height: 24px;}
+@media screen and (max-width:900px) {
+    .counter-widget .icon {width:55px;height:55px;}
+    .counter-widget .icon.i-causes-benefited{width:60px;}
+    .counter-widget .counter{font-size: 36px;}
+    .counter-widget p{font-size: 14px;}
+}
+
+
+.owl-carousel .owl-nav button.owl-prev, .owl-carousel .owl-nav button.owl-next{outline: none; position: absolute; top: 50%; margin-top: -45px;}
+.owl-carousel .owl-nav button.owl-prev{left:-50px;}
+.owl-carousel .owl-nav button.owl-next{right:-50px;}
+.owl-carousel .owl-nav button.owl-prev span, .owl-carousel .owl-nav button.owl-next span{width: 65px; height: 65px; display: inline-block; background-size: cover; text-indent: -9999px;transition: 0.3s;}
+@media screen and (max-width:1250px) {
+    .owl-carousel .owl-nav button.owl-prev, .owl-carousel .owl-nav button.owl-next{margin-top: -35px;}
+    .owl-carousel .owl-nav button.owl-prev span, .owl-carousel .owl-nav button.owl-next span{width:50px; height:50px;}
+    .owl-carousel .owl-nav button.owl-prev{left:0;}
+    .owl-carousel .owl-nav button.owl-next{right:0;}
+}
+
+/*Brands Supporting Causes*/
+.brands{display: -webkit-box;display: -moz-box;display: -ms-flexbox;display: -webkit-flex;display: flex;-webkit-flex-flow: row wrap; margin-top:50px;padding-left: 0;}
+.brands li{display: flex; width: 25%; margin-bottom:40px;}
+.brands li .brands-logo{width:75px; height: 75px; border-radius: 4px; overflow: hidden;-webkit-box-shadow: 0px 1px 5px 0px rgba(0,0,0,0.3);-moz-box-shadow: 0px 1px 5px 0px rgba(0,0,0,0.3);box-shadow: 0px 1px 5px 0px rgba(0,0,0,0.3);}
+.brands li .contant-info{width:auto; padding-left:20px;}
+.brands li .contant-info .name{font-size: 20px; font-weight:600;}
+.brands li .contant-info .b-label{font-size:14px;color: #b3b3b4;}
+@media screen and (max-width:1100px) {
+    .brands li{width:33.33%;}
+}
+@media screen and (max-width:800px) {
+    .brands li{width:50%;}
+}
+@media screen and (max-width:500px) {
+    .brands li{width:100%;}
+}
+
+/*About Info*/
+#about-us{padding-top:75px;}
+.about-info{display: flex;}
+.about-info .a-heading{font-size: 24px; font-weight:600; position: relative;}
+.about-info .a-heading:before{position: absolute; width: 45px; height: 4px; content: ""; bottom: 0; border-radius: 2px; background-color: #33cc00;}
+.about-info .info{ width:60%;}
+.about-info .info p{line-height: 24px;}
+.about-info .img-div{width:40%;}
+@media screen and (max-width:1000px) {
+    .about-info .info{ width:100%;}
+    .about-info .img-div{display: none;}
+}

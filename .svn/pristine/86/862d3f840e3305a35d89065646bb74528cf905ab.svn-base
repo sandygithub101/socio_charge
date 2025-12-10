@@ -1,0 +1,420 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/functions_dropdown.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	require_once $strSiteAbsPath."classes/admin/customer.php";
+	/**
+		#	All classes start with capital letter.
+		#	Stock interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addStock, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setStock, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listStock etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isStock, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all the issue of UI (Stock Interface) related to section Member Management.
+	*/
+	class UiCustomer
+	{	
+		var $objDropdown;
+		var $objMsg;	
+		function UiCustomer()	//	Constructor
+		{ 			
+			$this->objDropdown	= new Dropdown();
+			$this->objFunctions	= new Functions();
+			$this->objMsg		= new Message();
+			$this->objCustomer		= new Customer();
+		}	//	End:	Constructor
+
+
+
+		
+		
+		
+		
+		
+		
+		function listCauses($tmpRs, $tmpQueryString)
+		{
+			global $strImageUrl, $strAdminImageUrl;
+			$arrQueryString = explode('&name', $tmpQueryString);
+			if(isset($arrQueryString[0])) {
+				$tmpQueryString = $arrQueryString[0];
+			}
+			echo '<table class="table"><thead class=" text-primary">
+                                                <th>
+                                                    ID
+                                                </th>
+												<th>
+                                                   Category
+                                                </th>
+                                                <th>
+                                                   Company Name
+                                                </th>
+                                                <th>
+                                                    City
+                                                </th>
+                                                <th>
+                                                    Country
+                                                </th>
+												 <th>
+                                                    Establish Year
+                                                </th>
+                                                <th>
+                                                    Total Amount Rcvd
+                                                </th>
+												 <th>
+                                                   Action
+                                                </th>
+                                            </thead>
+											';
+											$objRs = $tmpRs;
+			$remaing_stock=0;
+			$intCnt = 0;
+			$inventoryvalue=0;
+			if(mysqli_num_rows($objRs) > 0) {
+				echo('<tbody>');
+
+				$i=0;
+				while($objRowObj = mysqli_fetch_object($objRs)){
+					
+					if($_SESSION['type']=='admin')
+{
+	if($objRowObj->status=='0')
+	$strImage = '<a href="editcause.php?st=1&id='.$objRowObj->vendor_id.'" rel="deactivate"><img src="images/reject-icon.gif" width="16" height="16" border="0" /></a>';
+	else
+	$strImage = '<a href="editcause.php?st=0&id='.$objRowObj->vendor_id.'" rel="activate"><img src="images/accept-icon.gif" width="16" height="16" border="0" /></a>';
+	
+	
+	$action='<td valign="top"><table width="100%"  border="0" cellspacing="0" cellpadding="0">
+                                <tr valign="top">
+                                   <td><a href="cause.php?id='.$objRowObj->vendor_id.'" rel="edit"><img src="images/edit-icon.gif" width="16" height="16" border="0"/></a>
+								  </td>
+								  <td><a style="cursor:pointer" onclick="if(confirm(\'Are you sure you want to delete it?\')){ location.href=\'editcause.php?del=1&delid='.$objRowObj->vendor_id.'\';}" rel="delete"><img src="images/delete-icon.gif" width="16" height="16" border="0" /></a></td>
+                                   <td>'.$strImage.'</a>
+								   </td>
+                                </tr>
+                            </table></td>';
+}
+else
+{
+$action='<td valign="top"><table width="100%"  border="0" cellspacing="0" cellpadding="0">
+                                <tr valign="top">
+                                    <td><a href="cause.php?id='.$objRowObj->vendor_id.'" rel="edit"><img src="images/edit-icon.gif" width="16" height="16" border="0"/></a>
+								  </td>
+								  
+                               
+                                </tr>
+                            </table></td>';	
+}
+					
+					$cat = $this->objCustomer->getCategoryName($objRowObj->category);
+					$totalamount = $this->objFunctions->getTotalAmount($objRowObj->vendor_id);
+											echo '
+                                                <tr>
+                                                    <td>
+                                                       '.$objRowObj->vendor_id.'
+                                                    </td>
+													<td>
+                                                       '.$cat.'
+                                                    </td>
+                                                    <td>
+                                                       '.$objRowObj->company_name.'
+                                                    </td>
+                                                    <td>
+                                                       '.$objRowObj->city.'
+                                                    </td>
+                                                    <td>
+                                                      '.$objRowObj->country.'
+                                                    </td>
+													<td>
+                                                      '.$objRowObj->est_year.'
+                                                    </td>
+                                                    <td class="text-primary">
+                                                       '.$totalamount.'
+                                                    </td>
+													'.$action.'
+                                                </tr>';
+												
+				}
+			
+										echo		' </tbody>';
+			}
+			else {
+			?>
+				<style type="text/css">
+				<!--
+				.style1 {font-weight: bold}
+				-->
+				</style>
+<tbody>
+					<tr>
+						<td class="err" align="center" valign="bottom" colspan="7" height="30">No Record Found </td>
+					</tr>
+       </tbody>             
+						
+			<?php
+			}
+				echo '</table>';
+		}	//	End:	listStock()
+		
+		
+		
+		
+		
+		function addCause($tmpQueryValue)
+		{
+		global $strImageUrl, $strAdminImageUrl,$strUploadUrl;
+			$arrQueryValue = $tmpQueryValue;
+			
+			if($_SESSION['type']!='admin' and $_SESSION['ustatus']=='1')
+			{
+				$read1 = 'readonly';
+			}
+			if($_SESSION['type']!='admin')
+			{
+				$read2 = 'readonly';
+			}
+			
+			
+		?>	<input type="hidden" name="id" value="<?=$_REQUEST['id']?>"/>
+        										  <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Name of CSO</label><br />
+                                                    <input type="text" class="inputtype" name="company_name" value="<?=$tmpQueryValue['company_name']?>" <?=$read2?> required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Category</label><br />
+                                                    <!--<input type="text" class="inputtype" name="category">-->
+                                                    <select  class="inputtype" <?=$read1?> name="category[]" required="required" multiple="multiple" style="width:150px;height:100px"><?php $this->objDropdown->listAllCategory($tmpQueryValue['category'],'Select Category');?></select>
+                                                </div>
+                                            </div>
+                                             <div class="col-md-4">
+                                                <div class="form-group">
+                                                   
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Contact Name</label><br />
+                                                    <input type="text" class="inputtype" name="contact_name" value="<?=$tmpQueryValue['contact_name']?>" <?=$read1?> required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Designation</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="designation" value="<?=$tmpQueryValue['designation']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Email address</label><br />
+                                                    <input <?=$read2?> type="email" class="inputtype" name="email" value="<?=$tmpQueryValue['email']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                   <!-- <label class="bmd-label-floating">Password</label><br />
+                                                    <input <?=$read1?> type="password" class="inputtype" name="password" value="" >-->
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Address</label><br />
+                                                    <input type="text" style="width:500px" <?=$read1?> class="inputtype" name="street" value="<?=$tmpQueryValue['street']?>" required="required" />
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Country</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="country" value="<?=$tmpQueryValue['country']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">State</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="state" value="<?=$tmpQueryValue['region']?>" required="required">
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">City</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="city" value="<?=$tmpQueryValue['city']?>" required="required">
+                                                </div>
+                                            </div>
+                                           
+                                        </div>
+                                        <div class="row">
+                                         <div class="col-md-4">
+                                                <div class="form-group">
+                                                <?php if($tmpQueryValue['zip']=='' or $tmpQueryValue['zip']=='0'){
+												$tmpQueryValue['zip']='';
+												}
+													?>
+                                                
+                                                    <label class="bmd-label-floating">Zip</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="zip" value="<?=$tmpQueryValue['zip']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Telephone</label><br />
+                                                    <input <?=$read2?> class="inputtype" type="tel" pattern="^\+?\d{0,13}" maxlength="13" name="phone" value="<?=$tmpQueryValue['telephone']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                   <label class="bmd-label-floating">Website</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="website" value="<?=$tmpQueryValue['website']?>">
+                                                </div>
+                                            </div>
+                                           
+                                        </div>
+                                         <div class="row">
+                                         
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Registration Number</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="regist_num" value="<?=$tmpQueryValue['regist_num']?>"  required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Year of Establishment</label><br />
+                                                    <select name="est_year" class="inputtype" <?=$read1?> required="required">
+                                                    <option value="">Select Year</option>
+
+<?php for($y=1950;$y<=date('Y');$y++){?>
+<option value="<?=$y?>" <?php if($tmpQueryValue['est_year']==$y){?>selected<?php }?>><?=$y?></option>
+<?php }?>
+
+                                                    </select>
+                                                </div>
+                                            </div>
+                                             <div class="col-md-4">
+                                                <div class="form-group">
+                                                   
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Account Name</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="account_name" value="<?=$tmpQueryValue['account_name']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Account No</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="account_no" value="<?=$tmpQueryValue['account_num']?>" required="required">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">IFSC Code</label><br />
+                                                    <input <?=$read1?> type="text" class="inputtype" name="ifsc" value="<?=$tmpQueryValue['ifsc']?>" required="required">
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div >
+                                                    <label class="bmd-label-floating">Profile Image 1</label><br />
+                                                    <input type="file" class="inputtype" <?=$read1?>  name="image1">
+                                                     <?php if($tmpQueryValue['image1']!=''){?>
+                                                 <br /> <img src="upload/<?=$tmpQueryValue['image1']?>" width="100" height="100" />
+                                                  <?php }?>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div>
+                                                    <label class="bmd-label-floating">Profile Image 2</label><br />
+                                                    <input type="file"  class="inputtype" <?=$read1?> name="image2">
+                                                      <?php if($tmpQueryValue['image2']!=''){?>
+                                                 <br /> <img src="upload/<?=$tmpQueryValue['image2']?>" width="100" height="100" />
+                                                  <?php }?>  
+                                                </div>
+                                            </div>
+                                            
+                                           
+                                        </div>
+                                        <div class="row">
+                                            
+                                            <div class="col-md-12">
+                                                <div>
+                                                    <label class="bmd-label-floating">Logo</label><br />
+                                                    <input type="file" <?=$read1?> class="inputtype" name="logo">
+                                                  <?php if($tmpQueryValue['logo']!=''){?>
+                                                 <br /> <img src="upload/<?=$tmpQueryValue['logo']?>" width="100" height="100" />
+                                                  <?php }?>  
+                                                </div>
+                                            </div>
+                                           
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group">
+                                                   
+                                                    <div class="form-group">
+                                                         <label>Short Description (<span id="remain1">600</span> Characters)</label><br />
+                                                        <textarea id="short_desc" required="required" <?=$read1?> class="inputtype" rows="5" cols="100" name="short_desc"><?=$tmpQueryValue['short_desc']?></textarea><br/>
+<span id="sc"> </span>  Characters left
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group">
+                                                    
+                                                    <div class="form-group">
+                                                       <label>Long Description (<span id="remain1">3000</span> Characters)</label><br />
+                                                        <textarea id="descr" required="required" <?=$read1?> class="inputtype" rows="5" cols="100" name="descr"><?=$tmpQueryValue['descr']?></textarea><br/>
+<span id="des"> </span>  Characters left
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                         <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group">
+                                                   
+                                                    <div class="form-group">
+                                                     <input type="checkbox" name="terms" id="terms" value="terms" /> &nbsp;<label>I agree Terms & Conditions</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                         <?php if($_SESSION['type']=='admin' || ($_SESSION['ustatus']=='0' || $_SESSION['ustatus']==''))
+			{
+				
+			?>
+                                        <button type="submit" disabled="disabled" id="submit" name="submit" value="Submit" class="btn btn-primary pull-right">Submit</button>
+                                        <?php }?>
+                                         <div class="clearfix"></div>
+		<?php 
+		}	//	End:	addUser()
+
+				
+	}
+?>

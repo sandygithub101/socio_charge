@@ -1,0 +1,503 @@
+function len(field,ll,nm){
+	if(field.value.length>ll){
+		alert(nm)
+		field.focus()
+		return false
+	}
+	return true
+ }
+function isEmail(aStr)
+	{
+		var reEmail=/^[0-9a-zA-Z_\.-]+\@[0-9a-zA-Z_\.-]+\.[a-zA-Z]+$/;
+		if(!reEmail.test(aStr)) {
+			return false;
+		}
+		return true;
+	}
+function spacelens(fieldName,field,size){
+	
+	if (field.value!=""){
+		var arr=new Array()
+		arr=field.value.split(" ")
+		
+		for(i=0;i<arr.length;i++){
+			if(arr[i].length>size){
+				alert("Sorry, the word is too long.  Please enter another word. [one word max "+ size +" char]")
+				field.focus();
+				field.select();
+				return false;
+			}
+		}
+	}
+
+	return true
+ }
+ 
+ var digits = "0123456789";
+	// non-digit characters which are allowed in phone numbers
+	var phoneNumberDelimiters = "()- ";
+	// characters which are allowed in international phone numbers
+	// (a leading + is OK)
+	var validWorldPhoneChars = phoneNumberDelimiters + "+"+".";
+	// Minimum no of digits in an international phone no.
+	var minDigitsInIPhoneNumber = 10;
+
+	
+	function isInteger(s)
+	{   var i;
+		for (i = 0; i < s.length; i++)
+		{   
+			// Check that current character is number.
+			var c = s.charAt(i);
+			if (((c < "0") || (c > "9"))) return false;
+		}
+		// All characters are numbers.
+		return true;
+	}	
+
+	function stripCharsInBag(s, bag)
+	{   var i;
+		var returnString = "";
+		// Search through string's characters one by one.
+		// If character is not in bag, append to returnString.
+		for (i = 0; i < s.length; i++)
+		{   
+			// Check that current character isn't whitespace.
+			var c = s.charAt(i);
+			if (bag.indexOf(c) == -1) returnString += c;
+		}
+		return returnString;
+	}
+
+	function checkInternationalPhone(strPhone)
+	{
+		s = stripCharsInBag(strPhone,validWorldPhoneChars);
+		return (isInteger(s) && s.length >= minDigitsInIPhoneNumber);
+	} 
+
+	function invalidPhone(field, message)
+	{
+		if(checkInternationalPhone(field.value)==false)
+		{		
+			//a_field.innerHTML = '<br />'+message;
+			//alert(message);
+			field.focus();
+			return true;
+		}
+		return false;
+	}
+	
+ //For checking Null values
+	function isNull(aStr)
+	{
+		var index;
+		for (index=0; index < aStr.length; index++)
+			if (aStr.charAt(index) != ' ')
+				return false;
+		return true;
+	}	
+function required(field,nm)
+{
+if(field.value == ""){
+		alert(nm)
+		field.focus()
+		return false
+	}
+	return true
+
+}
+
+function correct(field,nm)
+{
+if(field.value!="")
+{
+	var str = field.value
+	var ch = str.charAt(0)
+	if ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <="Z"))
+	{
+		return true;
+	}
+	else
+	{
+		alert(nm)
+		field.focus()
+		return false;
+	}
+	
+}
+return true
+}
+
+function alphanm(field,nm)
+{
+if(field.value!="")
+{
+	var str = field.value
+	var ch = str.charAt(0)
+	if ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <="Z")||(ch >= 0 && ch <= 9))
+	{
+		return true;
+	}
+	else
+	{
+		alert(nm)
+		field.focus()
+		return false;
+	}
+	
+}
+return true
+}
+
+function blank(field,nm)
+{ 
+if(field.value!=""){
+	
+	var crlf="\r\n"
+	text=false
+	
+	var arr=new Array()
+	arr=field.value.split(crlf)
+	for(j=0;j<arr.length&&!text;j++){
+		a=arr[j]
+		if ((a!=crlf)){
+			for(i=0;i<a.length&&!text;i++){
+				str=a.substring(i,i+1)
+				if((str!=" ")&&(str!=""))
+					text=true
+			}
+		}
+	}
+
+	if (!text){
+		alert(nm)
+		field.focus()
+		return false;
+	}
+
+	return true
+ 
+
+}
+return true
+}
+
+function lenword(field,nm){
+	if (field.value!=""){
+		var arr=new Array()
+		arr=field.value.split(" ")
+		for(i=0;i<arr.length;i++){
+			if(arr[i].length>70){
+				//alert("Sorry, the word '"+arr[i]+"' is too long.  Please enter another word. [max 70 char]")
+				alert("Sorry, the word is too long.  Please enter another word. [one word max 70 char]")
+				field.focus()
+				return false;
+			}
+		}
+	}
+
+	return true
+ }
+ 
+ 
+function dateval(sdate){
+
+var val=sdate;
+if(val != "")
+{
+//alert(val);
+if((val.length>10) ||(val.length<8))
+{
+	//alert(" Please enter the date in (mm/dd/yyyy) format. ")
+	//sdate.focus();
+	return false;
+}
+else {
+	slash1=val.indexOf("/")
+	if(slash1==-1)
+	{
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+		//sdate.focus();
+		return false;
+	}	
+	slash2=val.lastIndexOf("/")
+	if((slash2==-1)||(slash2==slash1))
+	{
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+		//sdate.focus();
+		return false;
+	}	
+	
+	var two=(val.substring(0,slash1));
+	if ((two>=0)&&(two<=12))
+	{
+
+		mm=two;
+	}
+	else
+	{	
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+		
+		//sdate.focus();
+		return false;
+	}
+	two=(val.substring(slash1+1,slash2));
+
+	if ((two>=0)&&(two<=31))
+	{
+		dd=two;
+	}
+	else
+	{	
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+		
+		//sdate.focus();
+		return false;
+	}
+	two=(val.substring(slash2+1,slash2+5));
+	if ((two>=1900)&&(two<=2075))
+	{
+		yy=two;
+	}
+	else
+	{	
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+
+		//sdate.focus();
+		return false;
+	}
+
+	if(((dd==29)&&(mm==02))||((dd==29)&&(mm==2)))
+	{
+	
+		if(((yy%4)==0)||((yy%400)==0))
+		{
+		//valid
+		}
+		else
+		{
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+		//sdate.focus();
+		return false;
+		}
+	}
+	if (((dd>29)&&(mm==2))||((dd==31)&&((mm==2)||(mm==4)||(mm==6)||(mm==9)||(mm==11))))
+	{	
+		//alert(" Please enter the date in (mm/dd/yyyy) format.")
+		//sdate.focus();
+		return false;
+	}
+}	
+return true;
+}	
+return true;
+}
+
+
+function ValidateEMail(objName)
+{
+	var sobjValue;
+	var iobjLength;
+	
+	sobjValue=objName.value;
+	
+	iobjLength=sobjValue.length;
+	
+	iFposition=sobjValue.indexOf("@");
+	iSposition=sobjValue.indexOf(".");
+	iTmp=sobjValue.lastIndexOf(".");	
+	
+	if (iobjLength!=0)
+	{
+		if ((iFposition == -1)||(iSposition == -1))
+		{
+			alert("Please enter the E-Mail address in the proper format")
+			objName.focus();
+			return false;
+		}
+		else if(sobjValue.charAt(0) == "@" || sobjValue.charAt(0)==".")
+		{
+			alert("Please enter the E-Mail address in the proper format")
+			objName.focus();
+			return false;				
+		}
+		else if(sobjValue.charAt(iobjLength) == "@" || sobjValue.charAt(iobjLength)==".")
+		{
+			alert("Please enter the E-Mail address in the proper format");
+			objName.focus();
+			return false;				
+		}	
+		else if((sobjValue.indexOf("@",(iFposition+1)))!=-1)
+		{	
+			alert("Please enter the E-Mail address in the proper format")
+			objName.focus();
+			return false;
+		}
+		else if ((iobjLength-(iTmp+1)<2)||(iobjLength-(iTmp+1)>3))
+		{
+			alert("Please enter the E-Mail address in the proper format")
+			objName.focus();
+			return false;
+		}
+		else if(sobjValue.indexOf(" ") != -1)
+		{	
+			alert("Please remove the space between the words")
+			objName.focus();
+			return false;
+		}
+		
+		else
+		{
+			return true;
+		}		
+	}		
+}    
+
+
+function year_validation(field)
+{
+var valid = "1234567890."
+if(field.value!="")
+{
+		var len=field.value.length;
+		var chk=field.value;
+		for(i=0;i<len;i++)
+		{
+			x = chk.charAt(i)
+			if(valid.indexOf(x) == -1)
+			{
+				field.focus()
+				field.select()
+				alert("Please enter only numeric values in year field.")
+				return false;
+			}
+		}
+		if((chk<1900)||(chk>2075)){
+			field.focus()
+			field.select()
+			alert("Please enter the Year between 1900 to 2075.")
+			return false;
+		}
+		
+}
+return true;
+}
+
+function numeric(field)
+{
+var valid = "1234567890-,."
+if(field.value!="")
+{
+		var len=field.value.length;
+		var chk=field.value;
+		for(i=0;i<len;i++)
+		{
+			x = chk.charAt(i)
+			if(valid.indexOf(x) == -1)
+			{
+				field.focus()
+				field.select()
+				alert("Please enter only numeric values")
+				return false;
+			}
+		}
+}
+return true;
+}  
+
+function isapostrophe(field) {
+var str
+str = field.value 
+var len =str.length
+//alert(str+len)
+	var i
+	for(i=0; i<len;++i){
+		if(str.charAt(i)=="'"){
+		field.focus()
+		field.select()
+		alert("cannot insert  APOSTROPHE ( ' ) into any field.")
+		return true
+		}
+	}
+	return false
+}
+function invalidFileFormat(field)
+	{
+		if ((field.value != "")) {
+			myString = new String(field.value);					
+			splitString = myString.split(".");
+
+			if(myString.indexOf(".") < 1 ) {		
+				//a_field.innerHTML = '<br />'+message;
+				field.focus()
+				return true;
+			}		
+			if (splitString[1].toLowerCase() != "pdf")					
+			{			
+				//a_field.innerHTML = '<br />'+message;
+				field.focus()
+				return true;					
+			}					
+		}
+	}
+
+function invalidImageFormat(field)
+	{
+		if ((field.value != "")) {
+			myString = new String(field.value);					
+			splitString = myString.split(".");
+
+			if(myString.indexOf(".") < 1 ) {		
+				//a_field.innerHTML = '<br />'+message;
+				field.focus()
+				return true;
+			}		
+			if (splitString[1].toLowerCase() != "jpg" && splitString[1].toLowerCase() != "gif" && splitString[1].toLowerCase() != "png")					
+			{			
+				//a_field.innerHTML = '<br />'+message;
+				field.focus()
+				return true;					
+			}					
+		}
+	}
+
+function specialcheck(field,nm)
+{    
+								
+	var mikExp = /[$?\\@\\\#%\^\&\*\(\)\[\]\+\_\!\{\}\`\~\=\|]/;
+	var strPass = field.value;
+	var sFldval = field.value;
+	var strLength = strPass.len;
+				
+	var lchar = strPass.charAt((strLength) - 1);
+					
+	var lchar1 = strPass.charAt(0)
+					
+	if((lchar.search(mikExp) != -1)|| (lchar1.search(mikExp) != -1))
+	{
+	alert("Please enter the valid characters only!");
+	field.focus()
+	return false;
+	}
+					
+	if(sFldval.indexOf('"') != -1) 
+	{
+		alert("Please remove the double Quotes");
+		field.focus()
+		return false;
+	}
+	if(sFldval.indexOf("'") != -1) 
+	{
+		alert("please remove the single Quote");
+		field.focus()
+		return false;
+	}
+					
+	if(sFldval.indexOf(" ") != -1) 
+	{
+		alert("Please remove the space between the words");
+		field.focus()
+		return false;
+	}
+	return true
+} 	

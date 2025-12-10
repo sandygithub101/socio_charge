@@ -1,0 +1,361 @@
+Set the Database server in conf.php please 
+href<br>data-item-id<br>class<br> 
+ 
+ 
+ 
+ 
+ 
+SMTP -> ERROR: DATA command not accepted from server: 421 4.3.0 Temporary System Problem.  Try again later (1). b25-20020aa78119000000b0051b90ac6c15sm11075048pfi.125 - gsmtp
+
+<br />SMTP Error: Data not accepted.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Unknown column 'id' in 'where clause' 
+Unknown column 'id' in 'where clause' 
+Unknown column 'id' in 'where clause' 
+string(5) "brand"
+ 
+string(5) "brand"
+ 
+Unknown column 'id' in 'where clause' 
+Unknown column 'id' in 'where clause' 
+NULL
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+NULL
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+NULL
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+NULL
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+NULL
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+NULL
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+string(22) "kumarkush108@gmail.com"
+NULL
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(7) "profile"
+    ["profile_unique_id"]=>
+    string(4) "1359"
+  }
+}
+ 
+string(21) "surajsaroj8@gmail.com"
+string(5) "brand"
+array(1) {
+  [0]=>
+  array(2) {
+    ["profile_type"]=>
+    string(5) "brand"
+    ["profile_unique_id"]=>
+    string(3) "257"
+  }
+}
+ 
+string(21) "surajsaroj8@gmail.com"
+string(5) "brand"
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+

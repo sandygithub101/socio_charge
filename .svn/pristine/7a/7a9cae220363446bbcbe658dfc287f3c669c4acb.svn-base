@@ -1,0 +1,311 @@
+<?php 
+	require_once "../../conf.php";
+	require_once $strSiteAbsPath."classes/common/functions_dropdown.php";
+	require_once $strSiteAbsPath."classes/admin/adminuser.php";
+	require_once $strSiteAbsPath."classes/common/message.php";
+	/**
+		Created:	08/17/2006
+		Purpose:	Class handles all the issue of UI (User Interface) related to section Admin Manager.
+	*/
+	class UiAdminManager
+	{	
+		var $objDropdown;	
+		var $objMsg;
+		var $objAdmin;
+		
+		function UiAdminManager()
+		{ 			
+			$this->objDropdown = new Dropdown();
+			$this->objMsg = new Message();
+			$this->objAdmin	= new Admin();
+		}
+
+		/**
+			Purpose:	List of all Admin User(am_userlist.php).
+		*/
+		function listUser($tmpRs)
+		{
+			$objRs = $tmpRs;
+			$intCnt = 0;
+			if(mysql_num_rows($tmpRs) > 0) {	
+				while($objRowObj = mysql_fetch_object($objRs))
+				{
+					$strTrClass = "oddTr";
+					if($intCnt++ % 2 == 0) {
+						$strTrClass = "evenTr";
+					}	
+					$strImage = '<a href="./am_userlist.php?id='.$objRowObj->admin_id.'&s=1"><img src="../image/inactivepage.jpg" border="0" alt="Inactive" title="Inactive" /></a>';
+					if($objRowObj->status == 1)
+						$strImage = '<a href="./am_userlist.php?id='.$objRowObj->admin_id.'&s=0"><img src="../image/activepage.jpg" border="0" alt="Active" title="Active" /></a>';
+					
+					$strDate = "Not logged in yet";
+					if(trim($objRowObj->date_access) != "")	{
+						$strDate = $objRowObj->date_access;
+					}
+					
+					echo '
+						<tr class="'.$strTrClass.'">
+							<td>'.$objRowObj->username.'</td>
+							<td><a href="mailto:'.$objRowObj->email.'" title="'.ucwords($objRowObj->first_name.' '.$objRowObj->last_name).'">'.$objRowObj->email.'</a></td>
+							<td align="center">'.$strDate.'</td>
+							<td align="center">'.$strImage.'</td>
+							<td align="center"><a href="./am_useredit.php?id='.$objRowObj->admin_id.'"><img src="../image/main-editbig.gif" border="0" alt="Edit User Information" title="Edit User Information" /></td>
+							<td align="center"><a href="./am_userlist.php?id='.$objRowObj->admin_id.'&del=y" onClick="return delConfiram();"><img src="../image/main-deletebig.gif" border="0" alt="Delete User" title="Delete User" /></a></td>
+							<td align="center"><a href="./am_userpermission.php?id='.$objRowObj->admin_id.'"><img src="../image/permission.gif" border="0" alt="Set Module Permission" title="Set Module Permission" /></a></td>
+						</tr>';
+				}
+			}
+			else {
+			?>
+						<tr>
+							<td class="err" align="center" valign="bottom" colspan="7" height="30"><?php $this->objMsg->noRecordMessage();?></td>
+						</tr>
+			<?php
+			}
+		}
+		#		End: listUser()				
+
+		/**
+			Purpose:	List of all Modules and related Permissions respectively(am_userpermission.php).
+		*/
+		function permissionUser($tmpUser)
+		{
+			$objUser = $tmpUser;
+			$objRs = $objUser->getModule();
+			$intCnt = 0;			
+			while($objRowModule = mysql_fetch_object($objRs))
+			{
+				$strTrClass = "oddTr";
+				if($intCnt++ % 2 == 0) {
+					$strTrClass = "evenTr";
+				}	
+				$strModuleName = $objRowModule->name;
+				$intModuleId = $objRowModule->module_id;
+				
+//				$bolAdd = $objUser->getPermision($intId, $objRowModule->module_id);
+			
+				$strAddChecked = '<input type="checkbox" name="addstatus_'.$intModuleId.'" />';
+/*
+				if($bolAdd)
+					$strAddChecked = '<input type="checkbox" name="addstatus_'.$intModuleId.'" checked />';
+*/
+				echo '
+					  <tr class="'.$strTrClass.'">
+						<td>'.$strModuleName.'</td>
+						<td align="center">'.$strAddChecked.'</td>
+					  </tr>';
+
+			}
+		}
+		/**		End: permissionUser()		*/
+
+		/**
+			Purpose:	List of all Modules and related Permissions respectively(am_userpermission.php).
+		*/
+		function editUser($tmpRowObj)
+		{				
+			$strUsername = $tmpRowObj->username;
+			$strFirstName = $tmpRowObj->first_name;
+			$strLastName = $tmpRowObj->last_name;			
+			$strAddress = $tmpRowObj->address;
+			$strCity = $tmpRowObj->city;
+			$strState = $tmpRowObj->state;
+			$strCounty = $tmpRowObj->county;
+			$strPhone = $tmpRowObj->phone;
+			$strZip = $tmpRowObj->zip;
+			$strWebsite = $tmpRowObj->website;			
+			$strEmail = $tmpRowObj->email;
+	?>	
+          <tr> 
+            <td width="36%" class="verb"><b>Username</b><font class="mandatory">*</font></td>
+            <td width="64%" class="format"><input class="format" type="text" name="username" value="<?php echo $strUsername;?>" size="20" maxlength="50" />&nbsp;<a class="small" href="javascript:void(0)" onClick="javascript:CheckAvailability(document.frmLogin.username);" title="Check availability">Available?</a><br />
+    <span class="instruction">(Valid Characters: -,_,0-9,a-z and A-Z)</span></td>
+          </tr>
+          <tr> 
+            <td class="verb"><b>Password</b></td>
+            <td class="format"><input class="format" type="password" name="pass" size="20" maxlength="15" /><br />
+    <span class="instruction">(e.g. If you want to change the password of this 
+    user.<br />
+    &nbsp;Please, fill new password.)</span></td>
+          </tr>
+          <tr> 
+            <td class="verb"><b>Confirm Password</b></td>
+            <td class="format"><input class="format" type="password" name="cpass" size="20" maxlength="15" /></td>
+          </tr>
+          <tr> 
+            <td width="36%" class="verb"><b>First Name</b><font class="mandatory">*</font></td>
+            <td width="64%" class="format"><input  class="format" type="text" name="firstname" value="<?php echo $strFirstName;?>" size="20" maxlength="50" /></td>
+          </tr>
+          <tr> 
+            <td width="36%" class="verb"><b>Last Name</b><font class="mandatory">*</font></td>
+            <td width="64%" class="format"><input class="format" type="text" name="lastname" value="<?php echo $strLastName;?>" size="20" maxlength="50" /></td>
+          </tr>
+          <tr> 
+            
+  <td class="verb"><b>Address</b></td>
+            <td class="format"><textarea name="address" cols="30" class="format" id="address"><?php echo $strAddress;?></textarea></td>
+          </tr>
+          <tr> 
+            
+  <td class="verb"><b>City</b></td>
+            <td class="format"><input name="city" type="text" class="format" id="city" value="<?php echo $strCity;?>" size="20" maxlength="50" /></td>
+          </tr>
+          <tr> 
+            
+  <td class="verb"><b>State</b></td>
+            <td class="format">
+			<select class="format" name="state" id="state" onChange="Dochange2();">
+			<?php
+				$this->objDropdown->state($strState);
+			?>
+			</select>
+			</td>
+          </tr>
+          <tr> 
+            
+  <td class="verb"><b>County</b></td>
+            <td class="format">
+			<select class="format" name="county" id="county">
+			<option value="">Select</option>
+			</select>
+			</td>
+          </tr>
+          <tr> 
+            <td class="verb"><b>Email</b><font class="mandatory">*</font></td>
+            <td class="format"><input name="email" type="text" class="format" id="email" value="<?php echo $strEmail;?>" size="20" maxlength="50" /><br />
+    <span class="instruction">(e.g. test@example.com)</span></td>
+          </tr>
+          <tr> 
+            <td class="verb"><b>Phone</b><font class="mandatory">*</font></td>
+            <td class="format">
+			<input name="phone" type="text" class="format" id="phone" value="<?php echo $strPhone;?>" size="20" maxlength="20" />
+     <br /><span class="instruction">
+      (e.g. 7816.451.937)</span></td>
+          </tr>
+          <tr> 
+            
+  <td class="verb"><b>Zip</b></td>
+            <td class="format"><input name="zip" type="text" class="format" id="zip" value="<?php echo $strZip;?>" size="20" maxlength="10" /></td>
+          </tr>
+          <tr> 
+            <td class="verb"><b>Website</b></td>
+            <td class="format"><input name="website" type="text" class="format" id="website" value="<?php echo $strWebsite;?>" size="20" maxlength="255" /><br />
+    <span class="instruction">(e.g. http://www.example.com)</span></td>
+          </tr>
+<!--
+          <tr> 
+            <td width="36%" class="verb"><b>Status</b></td>
+            <td width="64%" class="format"><?php // echo $strChecked;?></td>
+          </tr>
+-->
+		  <script language="JavaScript">
+		  	Dochange2();
+			document.frmLogin.county.value = "<?php echo $strCounty;?>";
+		  </script>
+	<?php 
+		}
+		/**		End: permissionUser()		*/
+
+		/**
+			Purpose:	left menu option hide/Unhide (left.php).
+		*/
+		function leftMenuOptions()
+		{			
+			if(isset($_SESSION['S_ADMINID']) && ($_SESSION['S_ADMINID'] == 1 || $_SESSION['S_ADMINID'] == 2)) {
+	?>			
+			<tr class="left1" id="sp_1content" name="sp_1content" style="cursor:hand"> 
+				<td> </td>
+				<td background="../../include/image/left-leftback.gif"> </td>
+				<td bgcolor="#F5F5F5" colspan="2"> 
+				<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="100%" id="AutoNumber2">
+				<tr class="left1"> 
+				  <td width="4%"> </td>
+				  <td width="96%"><a href="../../include/admin/am_useradd.php" class="left1" title="Create User" target="body">Create User</a></td>
+				</tr>
+			  </table></td>
+				<td background="../../include/image/left-rightback.gif"> </td>
+				<td> </td>
+			</tr>	
+			<tr> 
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-leftback.gif"></td>
+				<td bgcolor="#DCDCDC" colspan="2"> <img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-rightback.gif"></td>
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+			</tr>
+			<tr class="left1" id="sp_1content" name="sp_1content"> 
+				<td> </td>
+				<td background="../../include/image/left-leftback.gif"> </td>
+				<td bgcolor="#F5F5F5" colspan="2"> 
+				<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="100%" id="AutoNumber2">
+				<tr class="left1"> 
+				  <td width="4%"> </td>
+				  <td width="96%"><a class="left1" href="../../include/admin/am_userlist.php" title="Modify/Delete User" target="body">Modify/Delete User</a> </td>
+				</tr>
+			  </table></td>
+				<td background="../../include/image/left-rightback.gif"> </td>
+				<td> </td>
+			</tr>	
+			<tr> 
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-leftback.gif"></td>
+				<td bgcolor="#DCDCDC" colspan="2"> <img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-rightback.gif"></td>
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+			</tr>
+			<tr class="left1" id="sp_1content" name="sp_1content"> 
+				<td> </td>
+				<td background="../../include/image/left-leftback.gif"> </td>
+				<td bgcolor="#F5F5F5" colspan="2"> 
+				<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="100%" id="AutoNumber2">
+				<tr class="left1"> 
+				  <td width="4%"> </td>
+				  <td width="96%"><a class="left1" href="../../include/admin/am_userpermission.php" title="Set Permission on modules for users" target="body">Set Modules Permission</a> </td>
+				</tr>
+			  </table></td>
+				<td background="../../include/image/left-rightback.gif"> </td>
+				<td> </td>
+			</tr>	
+			<tr> 
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-leftback.gif"></td>
+				<td bgcolor="#DCDCDC" colspan="2"> <img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-rightback.gif"></td>
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+			</tr>
+	<?php
+			}
+		}
+		#		End: leftMenuOptions()
+		function leftMenuMasterRecord()
+		{
+			$objRs = $this->objAdmin->leftMasterRecord();
+			while($objRowObj = mysql_fetch_object($objRs)) 
+			{
+	?>			
+			<tr class="left1" id="sp_1content" name="sp_1content" style="cursor:hand"> 
+				<td> </td>
+				<td background="../../include/image/left-leftback.gif"> </td>
+				<td bgcolor="#F5F5F5" colspan="2"> 
+				<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#111111" width="100%" id="AutoNumber2">
+				<tr class="left1"> 
+				  <td width="4%"> </td>
+				  <td width="96%"><a href="../../include/masterrecord/rm_masterrecord2.php?ddown=<?php echo $objRowObj->id;?>" class="left1" title="<?php echo $objRowObj->name;?> Section" target="body"><?php echo $objRowObj->name;?> Section</a></td>
+				</tr>
+			  </table></td>
+				<td background="../../include/image/left-rightback.gif"> </td>
+				<td> </td>
+			</tr>	
+			<tr> 
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-leftback.gif"></td>
+				<td bgcolor="#DCDCDC" colspan="2"> <img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+				<td background="../../include/image/left-rightback.gif"></td>
+				<td><img src="../../include/image/trans.gif" border="0" width="1" height="1" alt="" title="" /></td>
+			</tr>
+	<?php
+			}
+		}
+		#		End: leftMenuMasterRecord()
+	}
+?>

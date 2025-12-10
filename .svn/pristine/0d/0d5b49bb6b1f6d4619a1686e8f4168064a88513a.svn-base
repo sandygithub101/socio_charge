@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <title>Sociocharge</title>
+
+    <!-- CSS -->
+    <link href="https://fonts.googleapis.com/css?family=Playfair+Display:400i,700i|Roboto:400,500,700" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/icon.css" rel="stylesheet">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+        <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+<body class="step2">
+    <div class="sponser-header">
+        <div class="container">
+            <div class="sp-logo"><img src="img/ccd-logo.jpg"></div>
+            <div class="sp-name white-text text-center">Café Coffee Day</div>
+            <div class="wallet text-center white-text">
+                <i class="icon rupee"></i> <strong>10</strong>
+            </div>
+            <form class="search-form">
+                <div class="form-wrap flex-div">
+                    <input type="text" placeholder="Search your favorites causes">
+                    <button formaction="step2.html"><i class="icon search"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="causes">
+        <div class="causes-item">
+            <div class="causes-img">
+                <img src="img/png-banner.jpg">
+            </div>
+            <div class="causes-contant">
+                <div class="name">Padhega India. Badhega India</div>
+                <p>Education : +3</p>
+                <p>People supported : 20</p>
+                <p>Amount Committed : 3000</p>
+                <div class="action-btn">
+                    <span class="btn btn-grey"><input type="radio" id="causedetail" name="causedetail" value="'.$c->vendor_id.'"> View Detail</span>
+                    <!--<a href="step3.html" class="btn btn-grey">View Detail</a>
+                    <a href="step4.html" class="btn btn-green">Select</a>-->
+                </div>
+            </div>
+        </div>
+        <div class="causes-item">
+            <div class="causes-img">
+                <img src="img/nihar-shanti-oil.jpg">
+            </div>
+            <div class="causes-contant">
+                <div class="name">Chotte Kadam Pragati ki Aur</div>
+                <p>Education : +3</p>
+                <p>People supported : 20</p>
+                <p>Amount Committed : 3000</p>
+                <div class="action-btn">
+                    <a href="step3.html" class="btn btn-grey">View Detail</a>
+                    <a href="step4.html" class="btn btn-green">Select</a>
+                </div>
+            </div>
+        </div>
+        <div class="causes-item">
+            <div class="causes-img">
+                <img src="img/kraft-food.jpg">
+            </div>
+            <div class="causes-contant">
+                <div class="name">Kraft Food : 2010, Huddle to fight hunger</div>
+                <p>Education : +3</p>
+                <p>People supported : 20</p>
+                <p>Amount Committed : 3000</p>
+                <div class="action-btn">
+                    <a href="step3.html" class="btn btn-grey">View Detail</a>
+                    <a href="step4.html" class="btn btn-green">Select</a>
+                </div>
+            </div>
+        </div>
+        <div class="causes-item">
+        <div class="causes-img">
+            <img src="img/png-banner.jpg">
+        </div>
+        <div class="causes-contant">
+            <div class="name">Padhega India. Badhega India</div>
+            <p>Education : +3</p>
+            <p>People supported : 20</p>
+            <p>Amount Committed : 3000</p>
+            <div class="action-btn">
+                <a href="step3.html" class="btn btn-grey">View Detail</a>
+                <a href="step4.html" class="btn btn-green">Select</a>
+            </div>
+        </div>
+    </div>
+        <div class="causes-item">
+            <div class="causes-img">
+                <img src="img/nihar-shanti-oil.jpg">
+            </div>
+            <div class="causes-contant">
+                <div class="name">Chotte Kadam Pragati ki Aur</div>
+                <p>Education : +3</p>
+                <p>People supported : 20</p>
+                <p>Amount Committed : 3000</p>
+                <div class="action-btn">
+                    <a href="step3.html" class="btn btn-grey">View Detail</a>
+                    <a href="step4.html" class="btn btn-green">Select</a>
+                </div>
+            </div>
+        </div>
+        <div class="causes-item">
+            <div class="causes-img">
+                <img src="img/kraft-food.jpg">
+            </div>
+            <div class="causes-contant">
+                <div class="name">Kraft Food : 2010, Huddle to fight hunger</div>
+                <p>Education : +3</p>
+                <p>People supported : 20</p>
+                <p>Amount Committed : 3000</p>
+                <div class="action-btn">
+                    <a href="step3.html" class="btn btn-grey">View Detail</a>
+                    <a href="step4.html" class="btn btn-green">Select</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1191 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/database.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+
+	class Dropdown
+	{
+		var $objDBCon;
+		var $strSql;
+		var $intId;
+		var $strOption;
+		var $intSelect;
+
+		function Dropdown()
+		{  				
+			$this->objDBCon = new Database();
+$this->objFunctions = new Functions();			
+		}
+
+	
+		function listUserAdmin($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'admin_id';
+			$intText = 'username';
+			
+			$strSql = "SELECT admin_id,username FROM tbladmin where usertype='admin' ORDER BY first_name asc;";
+			echo $this->reuseFunction($strSql, $intSelect, $intText );		
+		}
+		
+	
+	function listAllCategory($tmpId = '',$tmpOption = 'Select')
+		{
+			//if($_REQUEST['cat']!='') $tmpId=$_REQUEST['cat'];
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'category';
+			if($_REQUEST['cat']!='')
+			$strSql = "SELECT * FROM tblcategory where status='1' and pid='".$_REQUEST['cat']."' ORDER BY category";
+			else
+			$strSql = "SELECT * FROM tblcategory where status='1' and pid='0' ORDER BY category";
+			$objRs = $this->objDBCon->dbQuery($strSql);
+			
+			$sel = explode(",",$this->intId);
+			$txtOption = '<option value="">'.$this->strOption.'</option>';
+			
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+			if(in_array($objRow->$intSelect,$sel))	{
+					$txtOption .= '<option value="'.$objRow->$intSelect.'" selected=selected>'.$objRow->$intText.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->$intSelect.'">'.$objRow->$intText.'</option>';
+					$tmpChaked = true;				
+				}
+				
+				//$txtOption .= '<option value="'.$objRow->$intSelect.'" >'.$objRow->$intText.'</option>';
+				
+				$strSql1 = "SELECT * FROM tblcategory where status='1' and pid='".$objRow->id."' ORDER BY category";
+			
+			$objRs1 = $this->objDBCon->dbQuery($strSql1);
+			while($objRow1 = mysqli_fetch_object($objRs1))	
+			{
+			//	if($objRow->pid=='0') $disable = " disabled";
+			//	else $disable='';
+				if(in_array($objRow1->$intSelect,$sel))	{
+					$txtOption .= '<option value="'.$objRow1->$intSelect.'" selected=selected>&nbsp;&nbsp;&nbsp;'.$objRow1->$intText.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow1->$intSelect.'">&nbsp;&nbsp;&nbsp;'.$objRow1->$intText.'</option>';
+					$tmpChaked = true;				
+				}
+			}
+			}
+		//	$txtOption .= '<option value="other">other</option>';			
+			//return $txtOption;
+		//	die($strSql);
+			echo $txtOption;
+		}
+		
+		function listVendor($tmpId = '', $prodId='', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$intSelect = 'vendor_id';
+			$intText = 'company_name';
+			$strSql = "SELECT * FROM tbl_vendor where status='1'";
+			
+			//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText );		
+		}
+		
+		
+		function Group($tmpId = '',$parent)
+		{
+		   $tmpOption = '--- Group ---';
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+
+			$intSelect = 'id';
+			$intText = 'g_name';
+			$strSql = "SELECT * FROM tblgroup ORDER BY g_name";
+			$cc=$this->reuseFunction($strSql, $intSelect, $intText);
+			return $cc;
+		}
+		
+		function listCauses($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'vendor_id';
+			$intText = 'company_name';
+			
+			$strSql = "SELECT * FROM  tbl_cause ORDER BY vendor_id desc";
+			
+		//	die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listStore($tmpId = '', $pid='',$tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'store_name';
+			
+			$strSql = "SELECT * FROM  tblstore where vendorid='".$pid."' ORDER BY id desc";
+			
+		//	die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listProductbyVendor($tmpId = '',$vendor='', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			
+			$strSql="SELECT cpei.entity_id as id,cpev.value as name FROM ".$pre."catalog_product_entity_int as cpei left join ".$pre."catalog_product_entity_varchar as cpev on cpei.entity_id=cpev.entity_id WHERE cpev.attribute_id=".$prod_att_id." and cpei.attribute_id=".$vendor_att_id." and cpei.value='".$vendor."'";
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+function listProductbyVendorOnlinetest($tmpId = '',$vendor='', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			
+			//$strSql="SELECT cpe.sku as id,cpev.value as name FROM ".$pre."catalog_product_entity as cpe left join ".$pre."catalog_product_entity_int as cpei on cpe.entity_id=cpei.entity_id left join ".$pre."catalog_product_entity_varchar as cpev on cpei.entity_id=cpev.entity_id WHERE cpev.attribute_id=".$prod_att_id." and cpei.attribute_id=".$vendor_att_id." and cpei.value='".$vendor."' group by cpe.sku order by cpe.entity_id desc";
+
+$strSql="SELECT cpe.sku as id,cpev.value as name FROM ".$pre."catalog_product_entity as cpe left join ".$pre."catalog_product_entity_int as cpei on cpe.entity_id=cpei.entity_id left join ".$pre."catalog_product_entity_varchar as cpev on cpei.entity_id=cpev.entity_id left join ".$pre."catalog_product_entity_int as cpeib on cpe.entity_id=cpeib.entity_id  WHERE cpev.attribute_id=".$prod_att_id." and cpei.attribute_id=".$vendor_att_id." and cpei.value='".$vendor."' and cpeib.attribute_id=188 and cpeib.value in ('131','286') group by cpe.sku order by cpe.entity_id desc";
+
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+function listProducts($tmpId = '', $tmpOption = 'Select',$fea='')
+		{
+			global $pre, $vendor_att_id,$prod_att_id,$aons,$fb,$addn,$main,$combo,$d2hproducttype;
+$ccp='';
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'product_name';
+			if($fea=='addons' || $fea=='freebies')
+			{ 
+				$cond = " and product_type=238";
+				$orderby = " order by product_name asc";
+			}
+			elseif($fea=='main')
+			{
+				$cond = " and product_type in (239,240)";
+				$orderby = " order by product_name asc";
+			}
+			elseif($fea=='combo')
+			{
+				$cond = " and product_type=240";
+				$orderby = " order by product_name asc";
+			}
+			else{
+			$orderby = " order by id asc";
+			}
+			if($_SESSION['usertype']=="vendor") $cond .= " and vendorid='".$_SESSION['vendorid']."'";
+	//if($_SESSION['portal']=="5") $_SESSION['portal']=4;
+	//if($_SESSION['portal']=="9") $_SESSION['portal']=8;
+		$pids = explode(",",$tmpId);
+	$strSql="SELECT entity_id as id,product_name FROM  tblproducts WHERE status='1' and product_name!=''".$cond."  group by product_name,sku".$orderby."";
+
+$query = mysqli_query($strSql);
+if($tmpId=='')
+$strZone = "<option value='' selected>".$tmpOption."</option>";
+else
+$strZone = "<option value=''>".$tmpOption."</option>";
+			while($row=mysqli_fetch_object($query))
+			{
+				$sel="";
+				if(in_array($row->id,$pids)) $sel = "selected";
+if($fea!='')
+				$strZone .= "<option value='".$row->id."' ".$sel.">".$row->product_name." - ".$row->id."</option>";
+else
+$strZone .= "<option value='".$row->id."' ".$sel.">".$row->id." - ".$row->product_name."</option>";
+			}
+			echo($strZone);
+		}
+
+
+
+function listComboProducts($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'product_name';
+			if($_SESSION['portal']<>""){ $cond = " and cpw.website_id='".$_SESSION['portal']."'";
+			$strSql="SELECT cpev.entity_id as id,cpev.value as product_name FROM  ".$pre."catalog_product_entity_varchar as cpev left join ".$pre."catalog_product_website cpw on cpev.entity_id=cpw.product_id WHERE cpev.attribute_id='".$prod_att_id."' and cpev.value like '%+%'".$cond." group by product_name order by product_name asc";
+}
+else{
+$strSql="SELECT entity_id as id,value as product_name FROM  ".$pre."catalog_product_entity_varchar WHERE attribute_id='".$prod_att_id."' and (value like '%+%' or value like '%with%')".$cond." group by product_name order by product_name asc";
+}
+			//$strSql="SELECT cpei.entity_id as id,cpev.value as name FROM ".$pre."catalog_product_entity_int as cpei left join ".$pre."catalog_product_entity_varchar as cpev on cpei.entity_id=cpev.entity_id WHERE cpev.attribute_id=".$prod_att_id." and cpei.attribute_id=".$vendor_att_id." and cpei.value='".$vendor."'";
+		//	$strSql = "SELECT * FROM tblproduct ORDER BY id desc";
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+
+function listIndividualProducts($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'product_name';
+			if($_SESSION['portal']<>""){ $cond = " and cpw.website_id='".$_SESSION['portal']."'";
+			$strSql="SELECT cpev.entity_id as id,cpev.value as product_name FROM  ".$pre."catalog_product_entity_varchar as cpev left join ".$pre."catalog_product_website cpw on cpev.entity_id=cpw.product_id WHERE cpev.attribute_id='".$prod_att_id."' and cpev.value not like '%+%'".$cond." group by product_name order by product_name asc";
+}
+else{
+$strSql="SELECT entity_id as id,value as product_name FROM  ".$pre."catalog_product_entity_varchar WHERE attribute_id='".$prod_att_id."' and value not like '%+%'".$cond." group by product_name order by product_name asc";
+}
+			//$strSql="SELECT cpei.entity_id as id,cpev.value as name FROM ".$pre."catalog_product_entity_int as cpei left join ".$pre."catalog_product_entity_varchar as cpev on cpei.entity_id=cpev.entity_id WHERE cpev.attribute_id=".$prod_att_id." and cpei.attribute_id=".$vendor_att_id." and cpei.value='".$vendor."'";
+		//	$strSql = "SELECT * FROM tblproduct ORDER BY id desc";
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+function listProductsSample($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'product_name';
+			
+			$strSql = "SELECT * FROM tblproduct ORDER BY id desc";
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+		
+function listWarehouse($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'warehouse_name';
+			$strSql = "SELECT * FROM tblwarehouse where status='1' ORDER BY id desc";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listProduct($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id,$ro_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			
+		$strSql = "select sfoi.name as name, sfoi.product_id ,sfqi.roid,sfqi.rodate,sfqi.shipping_charge,sfqi.price,sfqi.row_total,sfqi.tax_amount from ".$pre."sales_flat_quote_item as sfqi left join ".$pre."sales_flat_order_item as sfoi on sfqi.item_id=sfoi.quote_item_id left join ".$pre."sales_flat_order_grid as sfog on sfoi.order_id=sfog.entity_id where sfqi.roid<>'' and sfog.status<>'canceled' and sfog.status<>'holded' ".$cond." and sfqi.roid not like '%TEST%' and sfog.order_mode='COD' group by sfqi.roid order by sfqi.rodate desc";
+			//	$strSql="SELECT cpei.entity_id as id,cpev.value as name,cpei.value as roid FROM ".$pre."catalog_product_entity_varchar as cpei left join ".$pre."catalog_product_entity_varchar as cpev on cpei.entity_id=cpev.entity_id left join ".$pre."catalog_product_entity_datetime as cped on cpei.entity_id=cped.entity_id WHERE cpev.attribute_id=".$prod_att_id." and cpei.attribute_id=".$ro_att_id." and cped.attribute_id=138 and cpei.value<>'' group by cpei.entity_id order by cped.value desc";
+//die($strSql);
+			$query = mysqli_query($strSql);
+			$strZone = "<option value=''>".$tmpOption."</option>";
+			while($row=mysqli_fetch_object($query))
+			{
+				$sel="";
+				if($tmpId==$row->roid) $sel = "selected";
+				$strZone .= "<option value='".$row->roid."' ".$sel.">".$row->name." - ".$row->roid."</option>";
+			}
+			echo($strZone);
+			
+			//echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listCity($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'name';
+			$intText = 'name';
+			$strSql = "SELECT * FROM tblcity where status='1' ORDER BY name";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+function listRoProducts($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id,$rodate_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'entity_id';
+			$intText = 'product_name';
+			//$strSql="SELECT cpev.entity_id as id,cpev.value as product_name FROM  ".$pre."catalog_product_entity_varchar as cpev left join ".$pre."catalog_product_entity_datetime as cpw on cpev.entity_id=cpw.entity_id WHERE cpev.attribute_id='".$prod_att_id."' and cpw.attribute_id='".$rodate_att_id."' and cpev.store_id in (1,0) and cpw.value>DATE_ADD(CURDATE(), INTERVAL -2 DAY) group by product_name order by cpw.value desc";
+			
+			
+			$strSql="SELECT entity_id, product_name FROM  tblproducts WHERE rodate >DATE_ADD(CURDATE(), INTERVAL -4 DAY) order by product_name";
+			
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		
+		
+		function listTestRoProducts($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id,$rodate_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'entity_id';
+			$intText = 'product_name';
+			//$strSql="SELECT cpev.entity_id as id,cpev.value as product_name FROM  ".$pre."catalog_product_entity_varchar as cpev left join ".$pre."catalog_product_entity_datetime as cpw on cpev.entity_id=cpw.entity_id WHERE cpev.attribute_id='".$prod_att_id."' and cpw.attribute_id='".$rodate_att_id."' and cpev.store_id in (1,0) and cpw.value>DATE_ADD(CURDATE(), INTERVAL -2 DAY) group by product_name order by cpw.value desc";
+			
+			
+			$strSql="SELECT ro_product as entity_id,ro_name as product_name FROM  jdro_planning WHERE ro_date > '2015-09-07' order by ro_id;";
+			
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+function listEnableProducts($tmpId = '', $tmpOption = 'Select')
+		{
+			global $pre, $vendor_att_id,$prod_att_id,$rodate_att_id;
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'entity_id';
+			$intText = 'product_name';
+			$strSql="SELECT entity_id, product_name FROM  tblproducts WHERE status='1' and product_name!='' and total_qty>0 and stock_availability='1' order by product_name";
+//die($strSql);
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listPeriod($tmpId = '', $card='', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'period';
+			$strSql = "SELECT * FROM tblmembercard where status='1' and cardtype='".$card."' and period<>'' and fees<>'' ORDER BY id";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listCategory($tmpId = '', $card='', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'category';
+			$strSql = "SELECT * FROM tblcategory where pid='0' and status='1' ORDER BY id";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+	function listEdition($tmpId = '',$newsId='', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'edition_name';
+			if($newsId<>'') $cond = " and newspaper='".$newsId."'";
+			$strSql = "SELECT * FROM tbledition where status='1' ".$cond." ORDER BY id";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+function listMultiEdition($tmpId = '',$newsId='', $tmpOption = 'Select')
+		{
+			
+$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'edition_name';
+			$intText = 'edition_name';
+			if($newsId<>'') $cond = " and newspaper='".$newsId."'";
+			$strSql = "SELECT * FROM tbledition where status='1' ".$cond." ORDER BY id";
+//$sel = explode(",",$tmpId);
+//$tmpSelect = $intSelect;
+//die($tmpId);
+
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+
+
+
+		function getZone($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			$strSql = "SELECT zone FROM tblcountry group by zone ORDER BY zone";
+			$query = mysqli_query($strSql);
+			$strZone = "<option value=''>".$tmpOption."</option>";
+			while($row=mysqli_fetch_object($query))
+			{
+				$sel="";
+				if($tmpId==$row->zone) $sel = "selected";
+				$strZone .= "<option value='".$row->zone."' ".$sel.">Zone ".$row->zone."</option>";
+			}
+			echo($strZone);
+			//echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listColors($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			$strSql = "SELECT * FROM tblcolors ORDER BY name";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listReasons($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'reasons';
+			$strSql = "SELECT * FROM tblreasons ORDER BY id";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function listStyles($tmpId = '', $tmpOption = 'Select', $type='')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			$strSql = "SELECT * FROM tblstyles where type='".$type."' ORDER BY name";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		
+		function listUser()
+		{
+			$sql	=	"SELECT * FROM `tblsubscription` ORDER BY `first_name`,`last_name` asc";
+			$res	=	mysqli_query($sql) or die(mysqli_error());
+			$row	=	array();
+			$i		=	0;
+			while($rec = mysqli_fetch_assoc($res))
+			{
+				$row[$i]['user_id']		=	$rec['id'];
+				$row[$i]['user_name']	=	$rec['partnername'];
+				$i++;
+			}
+			return $row;
+		}
+		function getUserName($id)
+		{
+			$sql	=	"select * from tbluser where id='".$id."'";
+			$res	=	mysqli_query($sql) or die(mysqli_error());
+			$rec	=	mysqli_fetch_assoc($res);
+			return $rec['first_name']." ".$rec['last_name'];
+		}
+		
+		function getCategory($id)
+		{
+			$sql	=	"select * from tblcategory where id='".$id."'";
+			$res	=	mysqli_query($sql) or die(mysqli_error());
+			$rec	=	mysqli_fetch_assoc($res);
+			return $rec['name'];
+		}
+		
+	
+				
+		function category($tmpId = '', $tmpOption = 'All')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'id';
+			$intText = 'name';
+			$strSql = "SELECT * FROM ".$_SESSION['tbl']." ORDER BY name";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		
+		function reuseFunction($tmpSql, $tmpSelect, $tmpText, $tmpChaked = false)
+		{
+			$objRs = $this->objDBCon->dbQuery($tmpSql);
+			$sel = explode(",",$this->intId);
+			$txtOption = '<option value="">'.$this->strOption.'</option>';
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if(in_array($objRow->$tmpSelect,$sel))	{
+					$txtOption .= '<option value="'.$objRow->$tmpSelect.'" selected=selected>'.$objRow->$tmpText.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->$tmpSelect.'">'.$objRow->$tmpText.'</option>';
+					$tmpChaked = true;				
+				}
+			}
+		//	$txtOption .= '<option value="other">other</option>';			
+			return $txtOption;
+		}
+		
+	function group_radio($tmpId)
+	{
+	   $strSql = "SELECT * from tblgroup  ORDER BY g_name";			
+		$objRs = $this->objDBCon->dbQuery($strSql);
+			$i=0;			
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+			   if($i==4)
+			     $txtOption.="<br>";
+				if($objRow->id == $tmpId)	{
+					$txtOption .= '<input type="radio" name="group" value="'.$objRow->id.'" checked>'.$objRow->g_name."&nbsp;&nbsp;";
+				}
+				else 
+				{
+					$txtOption .= '<input type="radio" name="group" value="'.$objRow->id.'">'.$objRow->g_name."&nbsp;&nbsp;";				
+				}
+				$i=$i+1;
+			}
+			echo  $txtOption;
+	}
+	
+	function group_drop($tmpId)
+	{
+	   $strSql = "SELECT * from tblgroup  ORDER BY g_name";			
+		$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->id == $tmpId)	{
+					$txtOption .= '<option value="'.$objRow->id.'" checked>'.$objRow->g_name."</option>";
+				}
+				else 
+				{
+					$txtOption .= '<option name="group" value="'.$objRow->id.'">'.$objRow->g_name."</option>";				
+				}
+			}
+			echo  $txtOption;
+	}
+	
+		function categoryName($tmpId = '')
+		{
+			$this->intId = $tmpId;
+			$intSelect = 'id';
+			$intText = 'name';
+			$strSql = "SELECT * FROM tblcategory WHERE status = '1' AND id = ".$tmpId." ORDER BY name";
+			echo $this->reuseFunctionName($strSql, $intSelect, $intText);
+		}		
+		
+		function reuseFunctionName($tmpSql, $tmpSelect, $tmpText, $tmpChaked = false)
+		{
+			$objRs = $this->objDBCon->dbQuery($tmpSql);
+			$objRow = mysqli_fetch_object($objRs);
+			return $objRow->$tmpText;
+		}
+		
+		function designerName($tmpId = '')
+		{
+			$this->intId = $tmpId;
+			
+			$strSql = "SELECT designer_id, designername FROM tbldesigner WHERE designer_id = ".$tmpId." ORDER BY designername";			
+			$objRs = $this->objDBCon->dbQuery($strSql);				
+			$objRow = mysqli_fetch_object($objRs);
+			echo $objRow->designername;		
+		}		
+		
+		function gender($tmpId = "", $tmpOption = "Select")
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arrGender = array("Male","Female");
+			
+			$txtOption = '<option value="" selected="selected">'.$tmpOption.'</option>';		
+			for($i = 0; $i <= 1; $i++)	
+			{
+				if($arrGender[$i] == $tmpId) {
+					$txtOption .= '<option value="'.$arrGender[$i].'" selected>'.$arrGender[$i].'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$arrGender[$i].'">'.$arrGender[$i].'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		function yearOfPublication($tmpId = '', $tmpOption = 'Year')
+
+		{
+
+			$this->intId = $tmpId;
+
+			$this->strOption= $tmpOption;
+				
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+
+			for($i = date('Y')-10; $i <= date('Y'); $i++)	
+
+			{
+
+				if($i == $tmpId)	{
+
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+
+				}
+
+				else {
+
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+
+				}
+
+			}
+
+			echo  $txtOption;		
+
+		}
+		
+				
+		
+		function month($tmpId = '', $tmpOption = 'Month Name')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arrMonth = array("January", "February", "March", "April", "May", "Jun", "July", "August", "September", "October", "November", "December");
+			
+			$txtOption = '<option value="">'.$tmpOption.'</option>';
+				
+			//for($i = 1; $i <= 12; $i++)	
+			foreach($arrMonth as $i)
+			{
+				if($i == $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		function listCurrency($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arr = array("INR", "USD", "GBP");
+			
+			//$txtOption = '<option value="">'.$tmpOption.'</option>';
+				
+			for($i = 0; $i < sizeof($arr); $i++)	
+			{
+				if($arr[$i] == $tmpId) {
+					$txtOption .= '<option value="'.$arr[$i].'" selected>'.$arr[$i].'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$arr[$i].'">'.$arr[$i].'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		function lagperiod($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$txtOption = '<option value="">'.$tmpOption.'</option>';
+				
+			for($i = 1; $i <= 60; $i++)	
+			{
+				if($i == $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		function day($tmpId = '', $tmpOption = 'dd')
+		{
+			$this->dayYear("day", $tmpId, $tmpOption);		
+		}
+		
+		function year($tmpId = '', $tmpOption = 'yyyy')
+		{
+			$this->dayYear("year", $tmpId, $tmpOption);		
+		}
+		
+		function yearNextComming($tmpId = '', $tmpOption = 'Year')
+		{
+			$this->dayYear("next", $tmpId, $tmpOption);		
+		}
+		
+		
+		function yearBirth($tmpId = '', $tmpOption = 'yyyy')
+		{
+			$this->dayYear("birth", $tmpId, $tmpOption);		
+		}
+		#		$tmpOption: day/year
+		function dayYear($tmpSelect, $tmpId, $tmpOption)
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$txtOption = '<option value="">'.$tmpOption.'</option>';
+			
+			$intMin = 1;
+			$intMax = 31;
+			if($tmpSelect == "year") {
+				$intMin = date("Y")-6;
+				$intMax = date("Y");				
+			}
+			if($tmpSelect == "next") {
+				$intMin = date("Y")-1;
+				$intMax = date("Y");				
+			}
+			if($tmpSelect == "birth") {
+				$intMin = 1910;
+				$intMax = date("Y")-5;				
+			}
+			for($i = $intMin; $i <= $intMax; $i++)	
+			{
+				if($i == $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		
+		function yearExperience($start, $end, $tmpId = '', $tmpOption = 'Year(s)')
+		{
+			$txtOption = '<option value="" selected>'.$tmpOption.'</option>';
+			for($i = $start; $i <= $end; $i++)	
+			{
+				if($i === $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		function yesNo($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arrYesNo = array('no', 'yes');
+
+			$txtOption = '<option value="">'.$tmpOption.'</option>';
+				
+			for($i = 0; $i <= 1; $i++)	
+			{
+				if(strtolower($arrYesNo[$i]) == strtolower($tmpId)) {
+					$txtOption .= '<option value="'.$arrYesNo[$i].'" selected>'.ucfirst($arrYesNo[$i]).'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$arrYesNo[$i].'">'.ucfirst($arrYesNo[$i]).'</option>';				
+				}
+			}
+			echo  $txtOption;
+		}
+
+		function activeInactive($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arrYesNo = array('Active', 'Inactive');
+
+			for($i = 0; $i <= 1; $i++)	
+			{
+				if($i === $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$arrYesNo[$i].'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$arrYesNo[$i].'</option>';				
+				}
+			}
+			echo  $txtOption;
+		}
+		
+		
+	function userDropList($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$strSql = "SELECT id, name FROM tbluser WHERE status = '1' ORDER BY name";			
+			//die($strSql);
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			//$txtOption = '<option value="" selected=selected>'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->id == $this->intId)	{
+					$txtOption .= '<option value="'.$objRow->id.'" selected>'.$objRow->name.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->id.'">'.$objRow->name.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		
+		function state($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$strSql = "SELECT id, name FROM tblstate ORDER BY name";			
+			//die($strSql);
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->id == $tmpId)	{
+					$txtOption .= '<option value="'.$objRow->name.'" selected>'.$objRow->name.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->name.'">'.$objRow->name.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+function liststate($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$strSql = "SELECT state FROM masterdata where status='1' group by state";			
+			//die($strSql);
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->state == $tmpId)	{
+					$txtOption .= '<option value="'.$objRow->state.'" selected>'.$objRow->state.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->state.'">'.$objRow->state.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		function country($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			
+			$strSql = "SELECT id, name FROM tblcountry ORDER BY name";			
+			//die($this->intId."Abhi");
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->id == $this->intId)	{
+					$txtOption .= '<option value="'.$objRow->id.'" selected>'.$objRow->name.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->id.'">'.$objRow->name.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		} 
+		
+		function userBooks($tmpId = '')
+		{
+			$this->intId = $tmpId;
+			
+			$strSql = "SELECT p.*, a.* FROM tblproduct p left join tbluser a on p.p_userid = a.id  where p.p_userid =".$this->intId." ORDER BY p.p_title asc";			
+		//	die($strSql);
+			$objRs = $this->objDBCon->dbQuery($strSql);
+			if(mysqli_num_rows($objRs)>0)
+			{			
+				$txtStr .= '<tr>
+					<td width="30%" align=left class=tooltipheading>Title</td>
+					<td width="30%" align=left class=tooltipheading>Author</td>
+					<td width="30%" align=left class=tooltipheading>Price</td>
+					</tr>';		
+				while($objRow = mysqli_fetch_object($objRs))	
+				{
+				$txtStr .= '<tr>
+				<td width="30%" class=text align=left> <a href="../product/productedit.php?id='.$objRow->p_id.'"  class=sublinks><strong>'.$objRow->p_title.'</strong></a></td>
+				<td width="30%" class=text align=left>'.$objRow->name.'</td>
+				<td width="30%" class=text align=left>'.$objRow->p_price.'</td>
+				</tr>';
+				}
+			}else{
+			$txtStr .= '<tr><td class=tooltipheading>No Book Found</td></tr>';		
+			}
+			echo  $txtStr;		
+		} 
+		
+		function entryPerPage($tmpId = "")
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;				
+			for($i = 10; $i <= 30; $i = $i+5)	
+			{
+				if($i == $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+		function shortBy($tmpId = "", $tmpOption = "Select")
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arrValue = array("plan_number", "designer", "entered_date");
+			$arrName = array("Plan No", "Designer", "Date Entered");			
+			
+			$txtOption = '';
+			for($i = 0; $i < count($arrName); $i++)	
+			{
+				if($arrValue[$i] == $tmpId) {
+					$txtOption .= '<option value="'.$arrValue[$i].'" selected>'.$arrName[$i].'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$arrValue[$i].'">'.$arrName[$i].'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		function pageUser($tmpTotalPage, $tmpPN)
+		{
+			echo $tmpTotalPage;
+			$i = 1;				
+			do	
+			{
+				if($i == $tmpPN) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+				 $i++;
+			}
+			while($i <= $tmpTotalPage);
+			echo  $txtOption;		
+		}
+
+		function amPm($tmpId = '', $tmpOption = ' ')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$arrYesNo = array('am', 'pm');
+
+			$txtOption = '<option value="">'.$tmpOption.'</option>';
+				
+			for($i = 0; $i <= 1; $i++)	
+			{
+				if(strtolower($arrYesNo[$i]) == strtolower($tmpId)) {
+					$txtOption .= '<option value="'.$arrYesNo[$i].'" selected>'.strtoupper($arrYesNo[$i]).'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$arrYesNo[$i].'">'.strtoupper($arrYesNo[$i]).'</option>';				
+				}
+			}
+			echo  $txtOption;
+		}
+
+		function testimonialGroup($tmpId = '', $tmpOption = 'Select')
+		{			
+			$strSql = "SELECT id, name FROM tbltestimonialgroup WHERE status = '1' ORDER BY name";			
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->id == $tmpId)	{
+					$txtOption .= '<option value="'.$objRow->id.'" selected>'.$objRow->name.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->id.'">'.$objRow->name.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		function education($tmpId = '', $tmpOption = 'Select')
+		{			
+			$strSql = "SELECT id, name FROM tbleducation WHERE status = '1' ORDER BY name";			
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->name == $tmpId)	{
+					$txtOption .= '<option value="'.$objRow->name.'" selected>'.$objRow->name.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->name.'">'.$objRow->name.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		function position($tmpId = '', $tmpOption = 'Select')
+		{			
+			$strSql = "SELECT id, name FROM tblposition WHERE status = '1' ORDER BY name";			
+			$objRs = $this->objDBCon->dbQuery($strSql);
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->name == $tmpId)	{
+					$txtOption .= '<option value="'.$objRow->name.'" selected>'.$objRow->name.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->name.'">'.$objRow->name.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		function priority($tmpTotalId, $tmpId = '')
+		{
+			$txtOption = '';
+			for($i = 1; $i <= $tmpTotalId; $i++)	
+			{
+				if($i == $tmpId)	{
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			return  $txtOption;		
+		}
+		
+		
+		function Pcategory($tmpId = '', $tmpOption = 'Select')
+		{
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'cat_id';
+			$intText = 'category';
+			$strSql = "SELECT * FROM tblPcategory WHERE parent = 0 ORDER BY category";
+			echo $this->reuseFunction($strSql, $intSelect, $intText);
+		}
+		function subcategory($tmpId = '',$parent)
+		{
+		   $tmpOption = '--- Subcategory ---';
+			$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'cat_id';
+			$intText = 'category';
+			$strSql = "SELECT * FROM tblPcategory where parent='".$parent."' ORDER BY category";
+			$cc=$this->reuseSubFunction($strSql, $intSelect, $intText);
+			return $cc;
+		}
+		
+		function reuseSubFunction($tmpSql, $tmpSelect, $tmpText, $tmpChaked = false)
+		{
+			$objRs = $this->objDBCon->dbQuery($tmpSql);
+			
+			$txtOption = '<option value="">'.$this->strOption.'</option>';
+			while($objRow = mysqli_fetch_object($objRs))	
+			{
+				if($objRow->$tmpSelect == $this->intId)	{
+					$txtOption .= '<option value="'.$objRow->$tmpSelect.'" selected>'.$objRow->$tmpText.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$objRow->$tmpSelect.'">'.$objRow->$tmpText.'</option>';
+					$tmpChaked = true;				
+				}
+			}
+			//echo $txtOption;
+			return $txtOption;
+		}
+
+        function products($pcr='')
+		{
+		  if($pcr=='') $pcr=0;
+		  $strSql = "SELECT a.*,b.p_title as title FROM tblproduct as a left join tbldesign as b on a.p_design=b.p_id where a.p_status='1' and b.p_title<>'' order by title"; 
+		   $objRs = $this->objDBCon->dbQuery($strSql);
+		   $tmpOption="";
+			while($objRow = mysqli_fetch_object($objRs))
+			{ $sel="";
+			  if($objRow->p_id==$pcr)
+			  {
+			    $sel="selected";
+			  }
+			    $tmpOption.="<option value='".$objRow->p_id."' ".$sel.">".$objRow->title."</option>";
+			}
+			return $tmpOption;
+	   }
+	   
+	    function productsByCategory($pcr)
+		{
+		  $strSql = "SELECT * FROM tblproduct p,tblPcategory c where p.c_id=c.cat_id and c.cat_id=$pcr order by p.p_name"; 
+		   $objRs = $this->objDBCon->dbQuery($strSql);
+		   	$tmpOption = '<option value="">--- Product ---</option>';
+			while($objRow = mysqli_fetch_object($objRs))
+			{ $sel="";
+			  if(in_array($objRow->p_id,$pcr))
+			  {
+			    $sel="selected";
+			  }
+			    $tmpOption.="<option value='".$objRow->p_id."' ".$sel.">".$objRow->p_name."</option>";
+			}
+			return $tmpOption;
+	   }	
+	   
+	   
+	   	
+		function qty($tmpId = "", $tmpOption = "Select")
+		{
+			$this->intId = $tmpId;
+			$txtOption = '';		
+		
+			for($i = 1; $i <= 15; $i++)	
+			{
+				if($i == $tmpId) {
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+
+		function cartYear($tmpId = '', $tmpOption = 'Year')
+		{
+			$this->intId = $tmpId;
+			$this->strOption= $tmpOption;
+						
+			$txtOption = '<option value="">'.$tmpOption.'</option>';				
+			for($i = date('Y'); $i <= (date('Y')+10); $i++)	
+			{
+				if($i == $tmpId)	{
+					$txtOption .= '<option value="'.$i.'" selected>'.$i.'</option>';
+				}
+				else {
+					$txtOption .= '<option value="'.$i.'">'.$i.'</option>';				
+				}
+			}
+			echo  $txtOption;		
+		}
+		
+
+
+
+function RoListByDate($tmpId = '', $tmpOption = 'Select' ){
+                    global $pre;
+           		$this->intId = $tmpId;
+			$this->strOption = $tmpOption;
+			$intSelect = 'ro_id';
+			$intText = 'ro_name';
+             
+            $strSql = "Select ro_id,ro_name from ".$pre."ro_planning where  ro_date ='{$tmpId}' order by ro_id desc";
+           //die($strSql);
+           echo $this->reuseFunction($strSql, $intSelect, $intText);
+            //return $objRs;
+        }
+        
+        
+        function ResetObject() {
+        foreach ($this as $key => $value) {
+            unset($this->$key);
+        }
+    }
+       
+
+		
+	}
+ ?>
+ 

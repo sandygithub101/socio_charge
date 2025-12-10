@@ -1,0 +1,392 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/functions_dropdown.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	require_once $strSiteAbsPath."classes/admin/user.php";
+	/**
+		#	All classes start with capital letter.
+		#	User interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addUser, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setUser, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listUser etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isUser, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all the issue of UI (User Interface) related to section Member Management.
+	*/
+	class UiUser
+	{	
+		var $objDropdown;
+		var $objMsg;	
+		function UiUser()	//	Constructor
+		{ 			
+			$this->objDropdown	= new Dropdown();
+			$this->objFunctions	= new Functions();
+			$this->objMsg		= new Message();
+			$this->objUser		= new User();
+		}	//	End:	Constructor
+
+		/**
+			Purpose:	List of all User(am_userlist.php).
+		*/
+		function listUser($tmpRs)
+		{
+			global $strImageUrl, $strAdminImageUrl;
+			if(!isset($_REQUEST['sort_username'])) $_REQUEST['sort_username']='';
+			if(!isset($_REQUEST['sort_name'])) $_REQUEST['sort_name']='';
+			if(!isset($_REQUEST['sort_email'])) $_REQUEST['sort_email']='';
+			echo '<tr>
+                      <td valign="top" class="jdtable"><table width="100%"  border="0" align="center" cellpadding="0" cellspacing="1">
+				<tr>
+                            <td width="205" class="jdtableheadings">User Name<br><input type="text" name="sort_username" size=15 value='.$_REQUEST['sort_username'].'>  </td>
+							<td width="156" class="jdtableheadings">Emp ID</td>
+                            <td width="205" class="jdtableheadings">Name<br><input type="text" name="sort_name" size=15 value='.$_REQUEST['sort_name'].'>  </td>
+                            <td width="125" class="jdtableheadings">Email<br><input type="text" name="sort_email" size=15 value='.$_REQUEST['sort_email'].'>  </td>
+                            <td width="156" class="jdtableheadings">User Type</td>
+							<td width="83" class="jdtableheadings">Allow Outside</td>
+							<td width="156" class="jdtableheadings">Post on </td>
+							<td width="83" class="jdtableheadings">Actions</td>
+                           <!-- <td width="53" class="jdtableheadings">All 
+                              <input type="checkbox" name="sel_del" value="checkbox" onclick="javascript: return selectall(this);" /></td>-->
+                          </tr>';
+			$objRs = $tmpRs;
+			$intCnt = 0;
+			if(mysql_num_rows($objRs) > 0) {
+				while($objRowObj = mysql_fetch_object($objRs))
+				{
+					$strTrClass = "jdtabletd";
+					if($intCnt++ % 2 == 0) {
+						$strTrClass = "jdtabletd2";
+					}
+					//if(isset($objRowObj->id)){
+					$strImagea = '<a href="./editmember.php?delid='.$objRowObj->admin_id.'&s=1"><img src="'.$strAdminImageUrl.'reject-icon.gif" border="0" alt="Deactive" title="Deactive" /></a>';
+					if($objRowObj->status == 1)
+						$strImagea = '<a href="./editmember.php?delid='.$objRowObj->admin_id.'&s=0"><img src="'.$strAdminImageUrl.'accept-icon.gif" border="0" alt="Active" title="Active" /></a>';
+						
+					$strImageai = '<a href="./editmember.php?delid='.$objRowObj->admin_id.'&ip=1"><img src="'.$strAdminImageUrl.'reject-icon.gif" border="0" alt="Deactive" title="Deactive" /></a>';
+					if($objRowObj->iprestrict == '1')
+						$strImageai = '<a href="./editmember.php?delid='.$objRowObj->admin_id.'&ip=0"><img src="'.$strAdminImageUrl.'accept-icon.gif" border="0" alt="Active" title="Active" /></a>';	
+					//}
+					
+					$strImage = 'Deactivate';
+					if($objRowObj->status == 1)
+						$strImage = 'Activate';
+					$strVendor='MMI User';
+					if($objRowObj->vendortype == '2')
+						$strVendor = 'Dropship Vendor';
+					elseif($objRowObj->vendortype == '1')
+						$strVendor = 'MMI Vendor';
+					$strLastLoginDate = "Not logged in yet";
+					if(isset($objRowObj->lastipdatedon) and trim($objRowObj->lastipdatedon) != "")	{
+						$strLastLoginDate = $objRowObj->lastipdatedon;
+					}
+					if($objRowObj->usertype=='cc') $usertype='Employee';
+					if($objRowObj->usertype=='admin') $usertype='HR Exe';
+					if($objRowObj->usertype=='master') $usertype='Master';
+					
+					echo '
+						<tr>
+							<td	class='.$strTrClass.'>'.$objRowObj->username.'</td>
+							<td	class='.$strTrClass.'>'.$objRowObj->empid.'</td>
+							<td	class='.$strTrClass.'>'.$objRowObj->first_name.' '.$objRowObj->last_name.'</td>
+							<td	class='.$strTrClass.'>'.$objRowObj->email.'</td>
+							<td	class='.$strTrClass.'>'.$usertype.'</td>
+							<td	class='.$strTrClass.'>'.$strImageai.'</td>
+							<td	class='.$strTrClass.' align="left">'.date('dS M Y',strtotime($objRowObj->date_create)).'</td>
+							<td	class='.$strTrClass.' valign="top"><table width="100%"  border="0" cellspacing="0" cellpadding="0">
+                                <tr valign="top">
+                                  <td>'.$strImagea.'</td>  
+                                 <td><a href="./modifymember.php?id='.$objRowObj->admin_id.'" rel="edit"><img src="images/edit-user-icon.gif" width="16" height="16"  border="0"/></a></td>
+								
+                                  <!--<td><a href="editmember.php?del=1&delid='.$objRowObj->admin_id.'" rel="delete"><img src="images/delete-user-icon.gif" width="16" height="16" border="0" /></a></td> -->
+                                </tr>
+                            </table></td>
+							
+							<!--<td	class='.$strTrClass.' align="center"><input type="checkbox" name="delete[]" value="'.$objRowObj->admin_id.'"></td>-->
+						</tr>';			
+				}
+
+				 echo '
+				 </table></td>
+                </tr>
+                <tr>
+                  <td align="right" valign="top">&nbsp;</td>
+                </tr>
+					<tr>
+                  <td  align="right" valign="top"><input type="submit" name="submit" value="Submit" class="button">
+                     <!--<input name="Submit" type="submit" class="button" value="Delete Selected" />  <input name="Submit" type="submit" class="button" value="Disable/Hide Selected" />
+                      <input name="Submit" type="submit" class="button" value="Enable/Show Selected" /> --></td>
+                </tr>
+					';
+			}
+			else {
+			?>
+<style type="text/css">
+<!--
+.style1 {font-weight: bold}
+-->
+</style>
+
+						<tr>
+							<td class="err" align="center" valign="bottom" colspan="7" height="30">No Record Found </td>
+						</tr></table></td><input name="module_perm[]" type="checkbox"  class="inputtype" value="orderppreport" <?php if(in_array('orderppreport',$module_perm)>0){?>checked<?php }?>> Download Pending Orders<br>
+                </tr>
+                 <tr>
+                  <td align="right" valign="top">&nbsp;</td>
+                </tr>
+						<tr>
+                  <td  align="right" valign="top"><input type="submit" name="submit" value="Submit" class="button">
+                   </td>
+                </tr>
+			<?php
+			}
+				echo '</table></td>
+					</tr>';
+		}	//	End:	listUser()
+		
+		
+	
+		/**
+			Purpose:	Form for new user creation.
+		*/
+		function addUser($tmpQueryValue)
+		{
+		global $strImageUrl, $strAdminImageUrl,$strUploadUrl;
+			$arrQueryValue = $tmpQueryValue;
+			
+		?>	
+										  <table width="100%"  border="0" align="center" cellpadding="0" cellspacing="1">
+                                            <tr valign="top"> 
+                                              <td colspan="2" class="jdtabletd">&nbsp;</td>
+                                            </tr>
+											<tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">User Name:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="username" type="text"  class="inputtype" value="<?=$tmpQueryValue['username']?>"><span id="a_username" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">Password:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="password" type="password"  class="inputtype" value=""><span id="a_password" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">User Type:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd">
+                            <select name="usertype" class="inputtype"><option value="">Select Usertype</option>
+                            <option value="master" <?php if($tmpQueryValue['usertype']=='master'){?>selected<?php }?>>Master</option>
+                            <option value="admin" <?php if($tmpQueryValue['usertype']=='admin'){?>selected<?php }?>>HR</option>
+                            <option value="cc" <?php if($tmpQueryValue['usertype']=='cc'){?>selected<?php }?>>Employee</option>
+                            
+                           </select><span id="a_usertype" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">Emp Id:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="empid" type="text"  class="inputtype" value="<?=$tmpQueryValue['empid']?>"><span id="a_empid" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">First Name:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="fname" type="text"  class="inputtype" value="<?=$tmpQueryValue['first_name']?>"><span id="a_fname" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">Last Name:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="lname" type="text"  class="inputtype" value="<?=$tmpQueryValue['last_name']?>"><span id="a_lname" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">Email:<!-- <span class="postedby">*</span> --></td>
+
+                            <td width="77%" class="jdtabletd"><input name="email" type="text"  class="inputtype" value="<?=$tmpQueryValue['email']?>"><span id="a_email" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">Phone:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="phone" type="text"  class="inputtype" value="<?=$tmpQueryValue['phone']?>"><span id="a_phone" class="alert"></span></td>
+
+                          </tr>
+                          <tr align="left" valign="top">
+
+                            <td width="23%" class="jdtabletd">Address:<span class="postedby">*</span></td>
+
+                            <td width="77%" class="jdtabletd"><input name="address" type="text"  class="inputtype" value="<?=$tmpQueryValue['address']?>"><span id="a_address" class="alert"></span></td>
+
+                          </tr>
+                     
+						                    <tr valign="top"> 
+                                              <td class="jdtabletd">&nbsp;</td>
+                                              <td align="left" class="jdtabletd"><input class="button" type="submit" value=" Add " name="submit" alt="Add" title="Add" /> &nbsp; <input class="button" type="reset" name="reset" value="Reset" alt="Reset" title="Reset" /></td>
+                                            </tr>
+                        </table>	
+		<?php 
+		}	//	End:	addUser()
+
+
+		/**
+			Purpose:	Form for modification of a particular user.
+		*/
+		function userDetail($tmpQueryValue) {
+			global $strImageUrl, $strUploadUrl;
+			$arrQueryValue = $tmpQueryValue;
+		
+		?>
+		<table class="border1"e border="0" width="95%" align="center" cellspacing="0" cellpadding="4" >
+ 
+   <tr valign="top"> 
+    <td colspan="2">  <?php
+								if($arrQueryValue['image'] <> "")
+								{
+							?>
+								<br>
+								<img src="<?php echo $strUploadUrl.$arrQueryValue['image'];?>" width='100' height='100'  onMouseOver='resizeImg(this, 300)' onMouseOut='resizeImg(this)'>
+							<?php
+								}
+							?></td>
+  </tr>
+
+  <tr valign="top"> 
+    <td width="23%" class="tooltipheading">Name</td>
+    <td width="76%" class="text"><?php echo $arrQueryValue['name'];?></td>
+  </tr>
+  <tr valign="top"> 
+    <td class="tooltipheading">Age</td>
+    <td class="text"><?php echo $arrQueryValue['age'];?></td>
+  </tr>
+  <tr valign="top">
+    <td class="tooltipheading">Gender</td>
+    <td class="text"><?php echo $arrQueryValue['sex'];?></tr>
+ 
+  
+  <tr valign="top"> 
+    <td class="tooltipheading">Phone</td>
+    <td class="text"><?php echo $arrQueryValue['phone'];?></td>
+  </tr>
+  
+  <tr valign="top"> 
+    <td class="tooltipheading">Email Id </td>
+         <td align="left" class="text"><?php echo $arrQueryValue['email'];?></td>
+    </tr>
+	<tr valign="top"> 
+    <td class="tooltipheading">Website</td>
+         <td align="left" class="text"><?php echo $arrQueryValue['website'];?></td>
+    </tr>
+	 <tr valign="top"> 
+	  <td class="tooltipheading">Brief Description</td>
+	  <td align="left" class="text">
+<?php echo $arrQueryValue['briefdesc'];?>	</td>
+       </tr>
+  
+  <tr valign="top"> 
+    <td class="tooltipheading">Username</td>
+    <td class="text"><?php echo $arrQueryValue['username'];?></td>
+  </tr>
+   			    
+  <tr valign="top"> 
+	  <td class="tooltipheading">Password</td>
+	  <td class="text">
+		<?php echo $arrQueryValue['password'];?>	  </td>
+  </tr>
+  <tr valign="top"> 
+	  <td>&nbsp;</td>
+	  <td>&nbsp;</td>
+  </tr>
+  <!--<tr>
+     <td colspan="2" align="left" valign="top" bgcolor="#000000" class="headingbig">Books</td>
+  </tr>
+
+   <tr valign="top"> 
+	  <td colspan="3">
+	  	<table align="left" width="100%">
+			<?php echo $this->objDropdown->userBooks($arrQueryValue['id']);?>
+		</table>	  </td>
+	  <td>&nbsp;</td>
+  </tr> -->
+</table>
+		
+		
+		<?php 
+		}
+		
+		//	End User Detail
+		
+		
+		/**
+			Purpose:	Use for shorting member list with the first characted of the username.
+		*/
+		function alphabetPaging($tmpUser)
+		{
+			$chararray = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");						
+		
+			for($i=0; $i < 26; $i++)
+			{
+				if($tmpUser->isAlphabet($chararray[$i])) {
+					echo '&nbsp;<a href="um_userlist.php?pid='.$chararray[$i].'"><u>'.$chararray[$i].'</u></a>&nbsp;|';
+				}
+				else {
+					echo '&nbsp;'.$chararray[$i].'&nbsp;|';
+				}
+			}
+			echo '&nbsp;<a href="um_userlist.php"><u>ALL</u></a>';
+		}	//	End: alphabetPaging()
+
+		/**
+			Purpose:	Use for shorting of the promotion list with the first characted of the code.
+		*/
+		function alphabetPagingPromotion($tmpUser, $tmpFilter)
+		{
+			$chararray = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");						
+		
+			for($i=0; $i < 26; $i++)
+			{
+				if($tmpUser->isAlphabetPromotion($chararray[$i], $tmpFilter)) {
+					echo '&nbsp;<a href="pm_userlist.php?id='.$_REQUEST['id'].'&proid='.$_REQUEST['proid'].'&pid='.$chararray[$i].'"><u>'.$chararray[$i].'</u></a>&nbsp;|';
+				}
+				else {
+					echo '&nbsp;'.$chararray[$i].'&nbsp;|';
+				}
+			}
+			echo '&nbsp;<a href="pm_userlist.php?id='.$_REQUEST['id'].'&proid='.$_REQUEST['proid'].'"><u>ALL</u></a>';
+		}	//	End:	alphabetPagingPromotion()
+
+		/**
+			Purpose:	Use for shorting builder list with the first characted of the username.
+		*/
+		function alphabetPagingBuilder($tmpUser)
+		{
+			$chararray = array("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z");						
+		
+			for($i=0; $i < 26; $i++)
+			{
+				if($tmpUser->isAlphabetBuilder($chararray[$i])) {
+					echo '&nbsp;<a href="./um_builderdirectory.php?pid='.$chararray[$i].'"><u>'.$chararray[$i].'</u></a>&nbsp;|';
+				}
+				else {
+					echo '&nbsp;'.$chararray[$i].'&nbsp;|';
+				}
+			}
+			echo '&nbsp;<a href="./um_builderdirectory.php"><u>ALL</u></a>';
+		}	//	End: alphabetPagingBuilder()
+	}
+?>

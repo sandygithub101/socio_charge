@@ -1,0 +1,89 @@
+<?php
+include("conf.php");
+require_once $strSiteAbsPath."classes/common/functions.php";
+$objFunctions = new Functions();
+$catid = $_REQUEST['cid'];
+die($strSiteAbsPath."classes/common/functions.php");
+$catname = $objFunctions->getCategoryDetail($catid);
+die('test12345');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <title>::Sociocharge::</title>
+
+    <!-- Style -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/owl.carousel.min.css">
+    <link href="css/default.css" rel="stylesheet">
+    <link href="css/innerstyle.css" rel="stylesheet">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+        <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+<body>
+<?php include("header.php")?>
+<section class="sub-header">
+    <div class="container-fluid sub-header-opicity p-t-20">
+        <div class="container">
+            <ul class="list-inline inner-breadcrumb text-white breadcrumb m-b-20 p-0">
+                <li><a href="index.html">Home</a></li>
+                <li><?=$catname->category?></li>
+            </ul>
+            <h2 class="text-white m-t-0"><?=$catname->category?></h2>
+            <h5 class="text-white m-b-20 p-b-20 cat-short-info text-justify"><?=$catname->descr?></h5>
+
+        </div>
+    </div>
+</section>
+<div class="container">
+    <div class="search-form">
+        <input type="text" class="search-input" placeholder="Search your favorites causes...">
+        <button class="search-btn"><i class="icon i-search"></i></button>
+    </div>
+</div>
+<section>
+    <div class="container m-b-20">
+        <div class="row m-b-20">
+            <div class="col-md-12 col-sm-12">
+                <div class="row">
+                    <div class="causes-item-wrap">
+                        <?php $objFunctions->listCauses($catid)?>
+                    </div>
+                    <nav aria-label="Page navigation" class="text-center pagination-nav">
+                        <ul class="pagination">
+                            <li>
+                                <a href="#" aria-label="Previous">
+                                    <i class="icon i-paging-arrow-left"></i>
+                                </a>
+                            </li>
+                            <li><a href="#" class="active">1</a></li>
+                            <li><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">4</a></li>
+                            <li><a href="#">5</a></li>
+                            <li>
+                                <a href="#" aria-label="Next">
+                                    <i class="icon i-paging-arrow-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<?php include("footer.php")?>
+</body>
+</html>

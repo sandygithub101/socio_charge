@@ -1,0 +1,221 @@
+<?php 
+	require_once $strSiteAbsPath."classes/common/functions_dropdown.php";
+	require_once $strSiteAbsPath."classes/common/functions.php";
+	
+	require_once $strSiteAbsPath."classes/admin/store.php";
+	
+	/**
+		#	All classes start with capital letter.
+		#	Stock interface classes start with "Ui".
+		#	Functions related to create new record, use "add" before give the name of the function.(e.g. addStock, addPlan etc).
+		#	Functions related to Update/Edit record, use "set" before give the name of the function.(e.g. setStock, setImage etc).
+		#	Functions, extract information from database, use "get" before give the name of the function.(e.g. getDesignerDetail, getPlan etc). 
+		#	Functions related to removal functionality from the database, use "del" before give the name of the function.(e.g. delPlan, delDesigner etc).
+		#	Functions, fetch all records, conditional records or list of the records, use "list" before give the name of the function.(e.g. listPlan, listStock etc).
+		#	Functions checks the availability and return Boolean value , use "is" before give the name of the function.(e.g. isStock, isImage etc).
+		#	All functions related to change password, named like "changePassword" with respect to the module in which they are using.
+		#	All functions related to status change, named like "changeStatus" with respect to the functionality in which it is using.
+		#	All functions start with small letters.
+		#	Most of time, variables use as a parameters in function declaration, start with "$tmp".
+		#	Variables contains "Integer value" start with "int", "Boolean value" start with "bol", "Object" start with "obj", "Array" start with "arr" and "Float value" start with "flt".
+
+		Created:	02/26/2006
+		Purpose:	Class handles all the issue of UI (Stock Interface) related to section Member Management.
+	*/
+	class UiStore
+	{	
+		var $objDropdown;
+		var $objMsg;	
+		function UiStore()	//	Constructor
+		{ 	
+				
+			$this->objDropdown	= new Dropdown();
+			$this->objFunctions	= new Functions();
+			
+			$this->objStore		= new Store();
+		}	//	End:	Constructor
+
+
+		
+		function listStore($tmpRs, $tmpQueryString)
+		{
+			global $strImageUrl, $strAdminImageUrl;
+			$arrQueryString = explode('&name', $tmpQueryString);
+			if(isset($arrQueryString[0])) {
+				$tmpQueryString = $arrQueryString[0];
+			}
+			
+			echo '<table class="table"><thead class=" text-primary">
+                                                <th>
+                                                    Store Name
+                                                </th>
+												<th>
+                                                   Company Name
+                                                </th>
+                                                <th>
+                                                   City
+                                                </th>
+                                                <th>
+                                                    State
+                                                </th>
+												<th>
+                                                    Zip
+                                                </th>
+                                                <th>
+                                                   Action
+                                                </th>
+                                            </thead>
+											';
+											$objRs = $tmpRs;
+			$remaing_stock=0;
+			$intCnt = 0;
+			$inventoryvalue=0;
+			if(mysqli_num_rows($objRs) > 0) {
+				echo('<tbody>');
+
+				$i=0;
+				while($objRowObj = mysqli_fetch_object($objRs)){
+					$vendor = $this->objFunctions->getVendorName($objRowObj->vendorid);
+											echo '
+                                                <tr>
+                                                   
+                                                    <td>
+                                                       '.$objRowObj->store_name.'
+                                                    </td>
+													<td>
+                                                       '.$vendor.'
+                                                    </td>
+                                                    <td>
+                                                       '.$objRowObj->city.'
+                                                    </td>
+                                                    <td>
+                                                      '.$objRowObj->state.'
+                                                    </td>
+													<td>
+                                                      '.$objRowObj->pincode.'
+                                                    </td>
+													<td valign="top"><table width="100%"  border="0" cellspacing="0" cellpadding="0">
+                                <tr valign="top">
+                                   <td><a href="store.php?id='.$objRowObj->id.'" rel="edit"><img src="images/edit-icon.gif" width="16" height="16" border="0"/></a>
+								  </td>
+                                <td><a style="cursor:pointer" onclick="if(confirm(\'Are you sure you want to delete it?\')){ location.href=\'editstore.php?del=1&delid='.$objRowObj->id.'\';}" rel="delete"><img src="images/delete-icon.gif" width="16" height="16" border="0" /></a></td>
+								    <td>'.$strImage.'</a>
+								   </td>
+                                </tr>
+                            </table></td>
+                                                </tr>';
+												
+				}
+			
+										echo		' </tbody>';
+			}
+			else {
+			?>
+				<style type="text/css">
+				<!--
+				.style1 {font-weight: bold}
+				-->
+				</style>
+<tbody>
+					<tr>
+						<td class="err" align="center" valign="bottom" colspan="7" height="30">No Record Found </td>
+					</tr>
+       </tbody>             
+						
+			<?php
+			}
+				echo '</table>';
+		}	//	End:	listStock()
+		
+		
+		
+		
+		
+		function addStore($tmpQueryValue)
+		{
+		global $strImageUrl, $strAdminImageUrl,$strUploadUrl;
+			$arrQueryValue = $tmpQueryValue;
+			
+		?>	<input type="hidden" name="id" value="<?=$_REQUEST['id']?>"/>
+        										  <div class="row">
+                                                  <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Select Vendor</label><br />
+                                                    <select name="vendor" class="inputtype" style="width:160px">
+                                                    <?php $this->objDropdown->listVendor($tmpQueryValue['vendor'],'Select Vendor')?>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                                  <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Contact Person</label><br />
+                                                    <input type="text" class="inputtype" name="contact_name" value="<?=$tmpQueryValue['contact_name']?>">
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Store Name</label><br />
+                                                    <input type="text" class="inputtype" name="company_name" value="<?=$tmpQueryValue['company_name']?>">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    
+                                                </div>
+                                            </div>
+                                             
+                                            
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Address</label><br />
+                                                    <textarea class="inputtype" rows="5" cols="70" name="street"><?=$tmpQueryValue['street']?></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">City</label><br />
+                                                    <input type="text" class="inputtype" name="city" value="<?=$tmpQueryValue['city']?>">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">State</label><br />
+                                                    <input type="text" class="inputtype" name="state" value="<?=$tmpQueryValue['state']?>">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Country</label><br />
+                                                    <input type="text" class="inputtype" name="country" value="<?=$tmpQueryValue['country']?>">
+                                                </div>
+                                            </div>
+                                           <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Zip</label><br />
+                                                    <input type="text" class="inputtype" name="zip" value="<?=$tmpQueryValue['zip']?>">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label class="bmd-label-floating">Telephone</label><br />
+                                                    <input type="text" class="inputtype" name="phone" value="<?=$tmpQueryValue['telephone']?>">
+                                                </div>
+                                            </div>
+                                        </div>
+                                       
+                                       
+                                        <button type="submit" name="submit" value="Submit" class="btn btn-primary pull-right">Submit</button>
+                                        <div class="clearfix"></div>
+		<?php 
+		}	//	End:	addUser()
+
+				
+	}
+?>

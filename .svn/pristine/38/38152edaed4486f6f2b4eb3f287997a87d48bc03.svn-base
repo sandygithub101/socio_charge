@@ -1,0 +1,177 @@
+<?php	
+	require_once $strSiteAbsPath."classes/common/database.php";
+
+	class User
+	{
+		var $objDbCon;	// For Connection
+		
+		function User()
+		{   				
+			$this->objDbCon = new Database();		
+		}
+		
+		function listUser()
+		{
+			$strSql = "SELECT admin_id, username, first_name, last_name, email, DATE_FORMAT(date_access, '%b %D, %Y %h:%i:%s %p') AS date_access, status FROM tbladmin WHERE admin_id <> 1 AND admin_id <> 2";		
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}
+
+		function getUser($tmpUserId)
+		{
+			$strSql = "SELECT * FROM tbladmin WHERE admin_id = '".$tmpUserId."'";		
+			$objRs = $this->objDbCon->dbQuery($strSql);		
+			$objRowObj = $this->objDbCon->fetchRows();
+			return $objRowObj;
+		}	
+		
+		function isUser($tmpUserId)
+		{
+			$strSql = "SELECT loginid FROM tbladmin WHERE loginid = '".$tmpUserId."'";		
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRows() > 0) {
+				return true;
+			}
+			else {
+				return false;
+			}
+		}
+	
+		function isUsername($tmpUsername)
+		{
+			$strSql = "SELECT username FROM tbladmin WHERE username = '".$tmpUsername."'";		
+			$this->objDbCon->dbQuery($strSql);
+			$mixNumRows = $this->objDbCon->countRec;
+			return $mixNumRows;
+		}
+
+		function login($tmpUserId, $tmpPassword)
+		{
+			$strSql = "SELECT loginid FROM tbladmin WHERE loginid = '".$tmpUserId." AND user_password = '".md5($tmpPassword)." AND status = 1";	
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRows() > 0) {
+					
+				$strSql = "UPDATE tbladmin SET last_access_date = now() WHERE loginid = '".$tmpUserId."'";		
+				$bolStatus = $this->objDbCon->updateQuery($strSql);
+	
+				return $bolStatus;
+			}
+			else {
+				return false;
+			}
+		}	
+		
+		function changePassword($tmpPasswordOld, $tmpPasswordNew)
+		{
+			$strSql = "UPDATE tbladmin SET password = '".md5($tmpPasswordNew)."' WHERE username = '".$_SESSION['username']."' AND  password = '".md5($tmpPasswordOld)."'";
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			
+			if($bolStatus)
+				return $this->objDbCon->affectedRows;
+			else
+				return false;
+		}
+		function set_cookie()
+		{
+		$sql = "UPDATE tbladmin SET cookie = '".$_COOKIE['mtwebLogin']."' WHERE admin_id = ".$_SESSION['uid']."";
+		//die($sql);
+		$bolStatus =$this->objDbCon->updateQuery($sql); 
+		return $bolStatus;
+		}
+		function changeNewPassword($tmpUserId, $tmpPasswordNew)
+		{
+			$strSql = "UPDATE tbladmin SET password = '".md5($tmpPasswordNew)."' WHERE admin_id = '".$tmpUserId."'";
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			if($bolStatus)
+				return $this->objDbCon->affectedRows;
+			else
+				return false;
+		}
+
+		function setUser($tmpQueryValue, $tmpConditionId)
+		{
+			$strSql = "SELECT * FROM tbladmin WHERE username = '".$tmpQueryValue['username']."' AND admin_id <> ".$tmpConditionId;
+			$this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRec) {
+				return false;
+			}
+			$strSql = "UPDATE tbladmin SET 
+					username = '".trim($tmpQueryValue['username'])."', 
+					first_name = '".trim($tmpQueryValue['first_name'])."', 
+					last_name = '".trim($tmpQueryValue['last_name'])."', 
+					address = '".trim($tmpQueryValue['address'])."', 
+					city = '".trim($tmpQueryValue['city'])."', 
+					state = '".trim($tmpQueryValue['state'])."', 
+					county = '".trim($tmpQueryValue['county'])."', 
+					email = '".trim($tmpQueryValue['email'])."', 
+					phone = '".trim($tmpQueryValue['phone'])."', 
+					zip = '".trim($tmpQueryValue['zip'])."', 
+					website = '".trim($tmpQueryValue['website'])."' 
+					WHERE admin_id = ".$tmpConditionId;
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			
+			return $bolStatus;
+		}
+		
+		function addUser($tmpQueryValue)
+		{
+		   $strSql = "SELECT * FROM tbladmin WHERE username = '".$tmpQueryValue['username']."'";
+			$this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRec) {
+				return false;
+			}
+			$strSql = "INSERT INTO tbladmin ( username, first_name, last_name, password, address, city, state, county, email, phone, zip, website, date_create, status)
+						VALUES ('".trim($tmpQueryValue['username'])."', '".trim($tmpQueryValue['first_name'])."', '".trim($tmpQueryValue['last_name'])."', '".md5($tmpQueryValue['pass'])."', '".trim($tmpQueryValue['address'])."', '".trim($tmpQueryValue['city'])."', '".trim($tmpQueryValue['state'])."', '".trim($tmpQueryValue['county'])."', '".trim($tmpQueryValue['email'])."', '".trim($tmpQueryValue['phone'])."', '".trim($tmpQueryValue['zip'])."', '".trim($tmpQueryValue['website'])."', '".date('Y-m-d')."', '".$tmpQueryValue['status']."')";		
+			$bolStatus = $this->objDbCon->insertQuery($strSql);
+			return $bolStatus;
+		}
+		
+		function changeStatus($tmpId, $tmpStatus)
+		{
+			$strSql = "UPDATE tbladmin SET status = '".$tmpStatus."' WHERE admin_id = '".$tmpId."'";		
+			$bolStatus = $this->objDbCon->updateQuery($strSql);
+			
+			return $bolStatus;
+		}
+		
+		function delUser($tmpId)
+		{
+			$strSql = "DELETE FROM tbladmin WHERE admin_id = '".$tmpId."'";		
+			$bolStatus = $this->objDbCon->execQuery($strSql);
+			
+			if($bolStatus) {
+				$strSql = "DELETE FROM tblpagepermission WHERE admin_id = '".$tmpId."'";		
+				$bolStatus = $this->objDbCon->execQuery($strSql);
+			}			
+			return $bolStatus;
+		}		
+	
+		function getModule()
+		{
+			$strSql = "SELECT * FROM tblmodule";		
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			return $objRs;
+		}
+		function getPermision($tmpAdminId, $tmpModuleId)
+		{
+			$strSql = "SELECT status FROM tblpagepermission WHERE admin_id = '".$tmpAdminId."' AND  module_id = '".$tmpModuleId."' AND status = '1'";		
+			$objRs = $this->objDbCon->dbQuery($strSql);
+			if($this->objDbCon->countRows() > 0) {
+				return true;
+			}		
+			else {
+				return false;
+			}
+		}
+		function setPermision($tmpModuleId, $tmpAdminId)
+		{	
+			$strSql = "INSERT INTO tblpagepermission (module_id , status , admin_id ) VALUES ('".$tmpModuleId."', '1', '".$tmpAdminId."')";
+			$bolStatus = $this->objDbCon->insertQuery($strSql);
+		}
+		function delPermission($tmpAdminId)
+		{
+			$strSql = "DELETE FROM tblpagepermission WHERE admin_id = '".$tmpAdminId."'";		
+			$this->objDbCon->execQuery($strSql);
+		}		
+	}
+?>

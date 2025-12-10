@@ -1,0 +1,300 @@
+$(document).ready(function() {
+	$("#utype11").click(function(){
+				//$('#body').html(data);
+				$('#loginform').show();
+				$('#loginform1').show();
+				$('#dislogin').hide();
+	});
+	$("#utype12").click(function(){
+			$('#loginform').hide();
+			$('#loginform1').hide();
+				$('#dislogin').show();
+	});
+	$("#utype13").click(function(){
+			$('#loginform').hide();
+			$('#loginform1').hide();
+				$('#dislogin').show();
+	});
+	$("#utype21").click(function(){
+				//$('#body').html(data);
+				$('#signupform').show();
+				$('#signupform1').show();
+				$('#dissignup').hide();
+	});
+	$("#utype22").click(function(){
+			$('#signupform').hide();
+			$('#signupform1').hide();
+				$('#dissignup').show();
+	});
+	$("#utype23").click(function(){
+			$('#signupform').hide();
+			$('#signupform1').hide();
+				$('#dissignup').show();
+	});
+	
+	$("#signup").click(function(){
+		var email = $('#username1').val();
+		var password = $('#password1').val();
+		var cpass = $('#cpass').val();
+		var company_name = $('#company_name').val();
+		var phoneno = $('#phoneno').val();
+		if(email=='')
+		{
+			document.getElementById('a_email').innerHTML = 'Please enter your email id';
+			return false;
+		}
+		if(!isEmailReport(email) & email!='')
+		{
+			document.getElementById('a_email').innerHTML = 'Please enter valid email address';
+			return false;
+		}
+		if(password=='')
+		{
+			document.getElementById('a_pass').innerHTML = 'Please enter your password';
+			return false;
+		}
+		if(cpass=='')
+		{
+			document.getElementById('a_cpass').innerHTML = 'Please enter your confirm password';
+			return false;
+		}
+		
+		if(password!=cpass)
+		{
+			document.getElementById('a_cpass').innerHTML = 'Confirm password and password should be matched';
+			return false;
+		}
+		if(company_name=='')
+		{
+			document.getElementById('a_companyname').innerHTML = 'Please enter your organisation name';
+			return false;
+		}
+		if(phoneno=='')
+		{
+			document.getElementById('a_phoneno').innerHTML = 'Please enter your phone no';
+			return false;
+		}
+		s.action="?table=1";
+		s.submit();
+		
+	});
+	
+	$("#login").click(function(){
+		var email1 = $('#username').val();
+		var password = $('#password').val();
+		if(email1=='')
+		{
+			document.getElementById('a_email1').innerHTML = 'Please enter your email id';
+			return false;
+		}
+		alert(email1);
+		if(!isEmailReport(email1) & email1!='')
+		{
+			document.getElementById('a_email1').innerHTML = 'Please enter valid email address';
+			return false;
+		}
+		if(password=='')
+		{
+			document.getElementById('a_pass1').innerHTML = 'Please enter your password';
+			return false;
+		}
+		f.action="?table=1";
+		f.submit();
+		
+	});
+	$("#submit").click(function(e){
+		var code1 = $('#code1').val();
+		var v = document.getElementById('v');
+		if(code1=='')
+		{
+			document.getElementById('a_code').innerHTML = 'Please enter your code';
+			return false;
+		}
+		
+		$.ajax({
+			type: "POST",
+			url: "post.php",
+			data:"code="+code1,
+			success: function(data){
+				
+				if(data=='Code is not valid' || data=='Code has already been used'){
+					alert(data);
+				$('#a_code12').html(data);
+				v.action="index-live.php";
+					v.submit();
+				return false;
+				stopEvent(e);
+				}
+				else{
+					alert(data);
+					location.href = 'step2.php?code='+code1;
+					
+					//v.submit();
+				}
+				
+				//$('#body').html(data);
+				
+				
+			}
+		});
+		
+		
+			
+	});
+	$("#loginsave").click(function(){
+		alert("testing");
+		//var causeid = $("input[name='abc']:checked").val();
+		var causeid = $('#causeid1').val();
+		var code1 = $('#code2').val();
+		var email = $('#email').val();
+		if(email=='')
+		{
+			document.getElementById('a_email').innerHTML = 'Please enter your email id';
+			return false;
+		}
+		if(!isEmailReport(email) & email!='')
+		{
+			document.getElementById('a_email').innerHTML = 'Please enter valid email address';
+			return false;
+		}
+	//alert(email);
+		$.ajax({
+			type: "POST",
+			url: "post.php",
+			data:"code="+code1+"&causeid="+causeid+"&email="+email+"&thankyou=1",
+			
+			success: function(data){
+				alert(data);
+				user.action="step5.php";
+				user.submit();	
+			
+			}
+		});
+		
+		
+			
+	});
+	function isEmailReport(aStr)
+	{
+		
+		var reEmail=/^[0-9a-zA-Z_\.-]+\@[0-9a-zA-Z_\.-]+\.[a-zA-Z]+$/;
+		if(!reEmail.test(aStr)) {
+			return false;
+		}
+		return true;
+	}
+    /*counter*/
+    $('.counter').each(function () {
+        $(this).prop('Counter',0).animate({
+            Counter: $(this).text()
+        }, {
+            duration: 4000,
+            easing: 'swing',
+            step: function (now) {
+                $(this).text(Math.ceil(now));
+            }
+        });
+    });
+    /*carousel*/
+    $('.owl-carousel').owlCarousel({
+        loop: true,
+        margin: 10,
+        responsiveClass: true,
+        responsive: {
+            0: {
+                items: 1,
+                loop: false,
+                nav: true
+            },
+            500: {
+                items: 2,
+                loop: false,
+                nav: true
+            },
+            750: {
+                items: 3,
+                loop: false,
+                nav: true,
+                margin: 20
+            },
+            1000: {
+                items: 4,
+                nav: true,
+                loop: false,
+                margin: 20
+            }
+        }
+    });
+    /*forgot password*/
+    $("#forgot-password").click(function(){
+        $("#password-div").hide();
+        $("#forgot").show();
+        $("#set-password").show();
+    });
+    $(".login-action").click(function(){
+        $(".register-modal").hide();
+        $(".login-modal").show();
+    });
+    $(".register-action").click(function(){
+        $(".login-modal").hide();
+        $(".register-modal").show();
+    });
+    /*header sticky*/
+    $(window).scroll(function() {
+        if ($(this).scrollTop() > 1){
+            $('header').addClass("sticky");
+        }
+        else{
+            $('header').removeClass("sticky");
+        }
+    });
+
+    // Video popup Gets the video src from the data-src on each button
+    var $videoSrc;
+    $('.video-btn').click(function() {
+        $videoSrc = $(this).data( "src" );    });
+    console.log($videoSrc);
+    // when the modal is opened autoplay it
+    $('#videoModal').on('shown.bs.modal', function (e) {
+        // set the video src to autoplay and not to show related video. Youtube related video is like a box of chocolates... you never know what you're gonna get
+        $("#video").attr('src',$videoSrc + "?rel=0&amp;showinfo=0&amp;modestbranding=1&amp;autoplay=1" );
+    });
+    // stop playing the youtube video when I close the modal
+    $('#videoModal').on('hide.bs.modal', function (e) {
+        // a poor man's stop video
+        $("#video").attr('src',$videoSrc);
+    })
+    /*affix sidebar*/
+    $('[data-spy="affix"]').each(function(){
+        var el = $(this);
+        var resizeFn = function(){
+            el.css('width', el.parent().width());
+        }
+
+        resizeFn();
+        $(window).resize(resizeFn);
+    });
+    /*Apply Code*/
+    $("#apply-code").click(function(){
+        $(".validate-code").show();
+    });
+    $(".close-popup").click(function(){
+        $(".validate-code").hide();
+    });
+    /*scrollspy*/
+    $(document).ready(function(){
+        $('body').scrollspy({
+            target: ".scrollspy",
+            offset: 50
+        });
+    });
+    $(".scrollspy a").on('click', function(event){
+        event.preventDefault();
+        var hash = this.hash;
+        $('html, body').animate({
+            scrollTop: $(hash).offset().top
+        }, 800, function(){
+            window.location.hash = hash;
+        });
+    });
+});
